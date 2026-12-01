@@ -5,12 +5,12 @@ compatibility: "WordPress sites on any host (Kinsta, WP Engine, Pantheon, etc.) 
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-29"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
         git: "2.49.0"
-        gh: "2.92.0"
-        wp-cli: "2.11.0"
+        gh: "2.106.0"
+        wp-cli: "3.0.1"
 ---
 
 # WordPress Production Git Adoption
@@ -347,6 +347,7 @@ Once the production state is committed and pushed, run the `wp-integrity-check` 
 - **Overwriting production files** — using `git checkout` or `git pull` after connecting the remote will replace local files with remote content. Use only `git reset --soft` and `git checkout origin/<branch> -- <specific-file>` for targeted restores.
 - **Committing `wp-config.php`** — it typically contains live DB credentials and auth keys. Confirm it is in `.gitignore` before the first `git add .`.
 - **Symlinked plugins/themes silently missing** — `tar` without `-h` skips symlink targets. Check for symlinks with `ls -la wp-content/` on the server if the snapshot is unexpectedly sparse.
+- **Updates stop once `.git` exists on production** — WordPress looks for VCS metadata in the WordPress root, the plugins or themes folder, and every parent folder. With a `.git` at the WordPress root or in `wp-content`, automatic updates for core, plugins, and themes are turned off. WP-CLI 3.0+ `wp plugin update` and `wp theme update` run the same check and skip every affected item unless you pass `--include-vcs` (2.x updates them). From WordPress 7.2, a `.git` file (a worktree or submodule pointer) counts too, not just a `.git` folder. Plan to deploy updates from the repo instead — see `wp-github-deploy`.
 - **Missing dev-only files treated as deleted** — files like `composer.json`, `package.json`, `.editorconfig` may exist only on the developer's machine, not on production. Restore from `git checkout origin/<branch> -- <file>` rather than treating them as intentionally removed.
 
 ## Escalation
