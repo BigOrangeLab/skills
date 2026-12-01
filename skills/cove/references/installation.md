@@ -1,11 +1,11 @@
 # Installing Cove
 
-Cove runs on macOS, Linux (Ubuntu, Debian, Fedora, RHEL), and WSL2. It is MIT licensed; source and releases live at [github.com/anchorhost/cove](https://github.com/anchorhost/cove). Current version: v1.10.
+Cove runs on macOS, Linux (Ubuntu, Debian, Fedora, RHEL, Arch), and WSL2. It is MIT licensed; source and releases live at [github.com/anchorhost/cove](https://github.com/anchorhost/cove). Current version: v2.6 (Arch Linux supported since v2.6).
 
 ## Standard install
 
 ```bash
-bash <(curl -sL https://cove.run/install-cove.sh)
+bash <(curl -fsSL https://cove.run/install-cove.sh)
 ```
 
 - **macOS**: the installer offers to install Homebrew first if it isn't present.
@@ -13,7 +13,7 @@ bash <(curl -sL https://cove.run/install-cove.sh)
 - To preview an unreleased build from the `main` branch (e.g. to verify a fix before it's tagged), pass `--main`:
 
     ```bash
-    bash <(curl -sL https://cove.run/install-cove.sh) --main
+    bash <(curl -fsSL https://cove.run/install-cove.sh) --main
     ```
 
 The installer can also be run from source via the GitHub repo (`compile.sh` builds the distributable `cove.sh` from `main` + `commands/`).
