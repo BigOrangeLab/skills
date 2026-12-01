@@ -1,15 +1,15 @@
 ---
 name: content-pull
 description: "Pull all public content from a WordPress site via REST API and save as Markdown, HTML, or Word files. Use when an agent needs to ingest, archive, process, or round-trip-edit WordPress post content programmatically."
-compatibility: "Any WordPress site with REST API enabled (default since WP 4.7), or any WordPress.com-hosted site. Requires Node.js 18+."
+compatibility: "Any WordPress site with REST API enabled (default since WP 4.7), or any WordPress.com-hosted site. Runs on Node.js 18+; use a maintained LTS (22 or 24), since Node.js 18 and 20 are end-of-life."
 license: GPL-2.0-or-later
 metadata:
     author: georgestephanis
-    version: "1.2"
-    written: "2026-06-04"
+    version: "1.3"
+    written: "2026-12-01"
     written_against:
         content-pull: "1.0.0"
-        node: "18"
+        node: "22"
 ---
 
 # content-pull
@@ -329,7 +329,7 @@ head -8 site-content/post/hello-world.md
 — All post types returned 0 items. The site may have no published content, or all content may require authentication.
 
 **`node: command not found` / `SyntaxError`**
-— Node.js not installed or version below 18. `node --version` to check; need 18+ for native `fetch`.
+— Node.js not installed or version below 18. `node --version` to check; the tool needs 18+ for native `fetch`. Install a maintained LTS (22 or 24): Node.js 18 and 20 are end-of-life, and the repo's dev tools (ESLint) need 20.19+ or 22.13+.
 
 ## Rate limiting
 
