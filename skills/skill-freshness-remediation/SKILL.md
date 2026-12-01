@@ -5,10 +5,10 @@ compatibility: "Skill repositories that use SKILL.md frontmatter with metadata.w
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-22"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        gh: "2.92.0"
+        gh: "2.106.0"
 ---
 
 # Skill Freshness Remediation
