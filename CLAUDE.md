@@ -31,6 +31,7 @@ Utility skills (cross-project):
 - `github-cli` for GitHub PR, issue, release, and workflow management from the terminal
 - `local-wp-db` for querying Local by WPEngine site databases on macOS
 - `terminus-wp-cli` for WP-CLI on Pantheon environments via Terminus
+- `wpengine-api` for scripting WP Engine account-level actions (environment copy/clone, backups + restore, cache purge, domains/SSL) via their Hosting Platform REST API instead of the dashboard
 - `wp-admin-ui` for building or extending WordPress admin screens (legacy PHP or React/DataViews)
 - `specification-website` (`vendor/specification-website/`) for querying The Website Specification — use when asked what a site should have, whether something is required, how to audit a URL, or anything about web best practice backed by primary standards (WHATWG, W3C, IETF, WCAG)
 - `google-ads-js` for implementing Google Ads JavaScript integrations: gtag.js conversion tracking, remarketing, enhanced conversions, Consent Mode v2, and programmatic campaign management via the Google Ads REST API
