@@ -8,8 +8,23 @@ Base URL: `https://googleads.googleapis.com/v26/`
 
 1. **Google Cloud project** with the Google Ads API enabled.
 2. **OAuth 2.0 credentials** (type: Web Application) — client ID + secret from Cloud Console.
-3. **Developer token** — obtained from a Google Ads manager (MCC) account under Tools > API Center. Starts in test mode (works only against test accounts); apply for Basic access to use against real accounts.
+3. **API access level on that Cloud project** (see below). There is no developer token step any more.
 4. **Customer ID** — the 10-digit Google Ads account number, no dashes.
+
+## API access (developer tokens were sunset 9 September 2026)
+
+API access now belongs to the **Google Cloud project** that owns your OAuth client, or your service account if you use the service-account flow. It's managed on the **Google Ads API Overview** page in Cloud Console. You don't need a developer token or a manager account to start.
+
+| Access level   | How you get it                                                        | Limits                                 |
+| -------------- | --------------------------------------------------------------------- | -------------------------------------- |
+| Test           | Enable the Google Ads API on the project                              | 15,000 operations/day, test accounts   |
+| Explorer       | Apply on the Google Ads API Overview page (automated review, usually) | Up to 2,880 operations/day, production |
+| Basic/Standard | Apply on the same page; new applications need brand verification      | Higher quotas                          |
+
+- Existing developers' access levels moved to their Cloud projects automatically. A `developer-token` header is still accepted but ignored, so older code keeps working. New code can leave it out.
+- The API Center page in manager accounts is read-only history and will be removed. Don't apply for access there.
+- Exception: the App Conversion Tracking API still uses a developer token from the API Center.
+- Source: [Developer token sunset](https://developers.google.com/google-ads/api/docs/api-policy/developer-token).
 
 ## Authentication (OAuth 2.0 — web application)
 
@@ -62,10 +77,9 @@ async function refreshAccessToken({ clientId, clientSecret, refreshToken }) {
 ## Making API calls
 
 ```javascript
-function adsHeaders(accessToken, developerToken, loginCustomerId = null) {
+function adsHeaders(accessToken, loginCustomerId = null) {
 	const headers = {
 		Authorization: `Bearer ${accessToken}`,
-		"developer-token": developerToken,
 		"Content-Type": "application/json",
 	};
 	if (loginCustomerId) headers["login-customer-id"] = loginCustomerId;
@@ -73,10 +87,10 @@ function adsHeaders(accessToken, developerToken, loginCustomerId = null) {
 }
 
 // List accessible customer accounts
-async function listAccessibleCustomers(accessToken, developerToken) {
+async function listAccessibleCustomers(accessToken) {
 	const res = await fetch(
 		"https://googleads.googleapis.com/v26/customers:listAccessibleCustomers",
-		{ headers: adsHeaders(accessToken, developerToken) },
+		{ headers: adsHeaders(accessToken) },
 	);
 	return res.json(); // { resourceNames: ['customers/1234567890', ...] }
 }
@@ -85,18 +99,12 @@ async function listAccessibleCustomers(accessToken, developerToken) {
 ## GAQL search (reports)
 
 ```javascript
-async function search(
-	customerId,
-	query,
-	accessToken,
-	developerToken,
-	loginCustomerId = null,
-) {
+async function search(customerId, query, accessToken, loginCustomerId = null) {
 	const res = await fetch(
 		`https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:search`,
 		{
 			method: "POST",
-			headers: adsHeaders(accessToken, developerToken, loginCustomerId),
+			headers: adsHeaders(accessToken, loginCustomerId),
 			body: JSON.stringify({ query }),
 		},
 	);
@@ -168,14 +176,13 @@ async function mutate(
 	customerId,
 	mutateOperations,
 	accessToken,
-	developerToken,
 	loginCustomerId = null,
 ) {
 	const res = await fetch(
 		`https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:mutate`,
 		{
 			method: "POST",
-			headers: adsHeaders(accessToken, developerToken, loginCustomerId),
+			headers: adsHeaders(accessToken, loginCustomerId),
 			body: JSON.stringify({ mutateOperations }),
 		},
 	);

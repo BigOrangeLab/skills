@@ -136,6 +136,6 @@ The CMP handles the consent UI and calls `gtag('consent', 'update', ...)` — yo
 
 ## Verification
 
-In Google Ads: Tools > Data Manager > Consent signals — should show "Active" after 48 hours of traffic.
+In Google Ads, open **Goals > Summary**, select the conversion action, and open **Diagnostics** from the page menu. Google moves consent-status screens often, so confirm with Tag Assistant too. Google's requests should carry the consent parameters `gcs` and `gcd`.
 
 In Tag Assistant: open Consent tab — confirm signals update from `denied` to `granted` after clicking accept in your CMP.
