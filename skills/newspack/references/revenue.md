@@ -109,11 +109,11 @@ Free-tier Newspack sites cannot offer flexible donation amounts or recurring sub
 
 ## 3. Sponsored Content Workflows
 
-_Docs: [help.newspack.com/revenue/sponsored-content/](https://help.newspack.com/revenue/sponsored-content/)_
+_Docs: [help.newspack.com/revenue/advertising/newspack-sponsors/](https://help.newspack.com/revenue/advertising/newspack-sponsors/)_
 
 ### Plugin Activation
 
-Install and activate the **Newspack Sponsors** plugin via Dashboard > Plugins. The plugin is open source at `github.com/Automattic/newspack-sponsors`.
+Install and activate the **Newspack Sponsors** plugin via Dashboard > Plugins. The plugin is open source in the [newspack-workspace monorepo](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-sponsors).
 
 **Requirement:** Newspack Sponsors requires a Newspack theme. Sponsor information will not render on non-Newspack themes.
 
@@ -210,6 +210,6 @@ For publishers requiring dedicated content gating (restricting post access by su
 
 - **WooCommerce Name Your Price and WooCommerce Subscriptions are premium-only.** Attempting to configure flexible amounts or recurring payments on a free-tier site will silently fail or produce an incomplete checkout experience.
 - **News Revenue Hub setup is not a Newspack-native payment path.** Publishers who choose News Revenue Hub bypass the Stripe/WooCommerce stack entirely. Do not attempt to configure Stripe alongside News Revenue Hub.
-- **Salesforce Connected App setup requires non-trivial configuration.** The in-product settings screen alone is insufficient — the Salesforce side requires creating a Connected App documented at `newspack.com/support/reader-revenue/salesforce/`.
+- **Salesforce Connected App setup requires non-trivial configuration.** The in-product settings screen alone is insufficient — the Salesforce side requires creating a Connected App documented at [help.newspack.com/integrations/salesforce/](https://help.newspack.com/integrations/salesforce/).
 - **The Newspack Ads plugin must be activated before any ad configuration is possible.** This step is easy to miss if a publisher navigates directly to Advertising settings without completing the activation prompt.
 - **Multi-sponsor campaigns need pre-sale disclosure.** The limitation that only the first sponsor's disclaimer renders is architectural, not configurable.

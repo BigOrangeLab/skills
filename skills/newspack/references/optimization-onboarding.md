@@ -4,7 +4,7 @@
 
 ## 1. Prelaunch Checklist
 
-_Docs: [help.newspack.com/onboarding/prelaunch-tasks/](https://help.newspack.com/onboarding/prelaunch-tasks/)_
+_Docs: [help.newspack.com/onboarding/pre-launch/](https://help.newspack.com/onboarding/pre-launch/)_
 
 Work through these tasks with your Technical Account Manager (TAM) before going live.
 
@@ -30,7 +30,7 @@ Go to `Jetpack > Settings > Social Sharing` and connect social accounts.
 
 ## 2. Domain Transfer Procedure
 
-_Docs: [help.newspack.com/onboarding/transferring-your-domain/](https://help.newspack.com/onboarding/transferring-your-domain/)_
+_Docs: [help.newspack.com/onboarding/pre-launch/transferring-your-domain/](https://help.newspack.com/onboarding/pre-launch/transferring-your-domain/)_
 
 A domain transfer moves registration rights only — not posts, pages, or media files.
 
@@ -71,7 +71,7 @@ A domain transfer moves registration rights only — not posts, pages, or media 
 
 ## 3. Jetpack Connection
 
-_Docs: [help.newspack.com/onboarding/connecting-jetpack/](https://help.newspack.com/onboarding/connecting-jetpack/)_
+_Docs: [help.newspack.com/onboarding/pre-launch/connecting-jetpack/](https://help.newspack.com/onboarding/pre-launch/connecting-jetpack/)_
 
 Jetpack must be installed on the current (pre-migration) site, not the new Newspack site. This establishes real-time backup coverage used during migration.
 
@@ -99,7 +99,7 @@ Jetpack must be installed on the current (pre-migration) site, not the new Newsp
 
 ## 4. Core Web Vitals Optimization for Newspack
 
-_Docs: [help.newspack.com/optimization/core-web-vitals/](https://help.newspack.com/optimization/core-web-vitals/)_
+_Docs: [help.newspack.com/optimization/understanding-core-web-vitals/](https://help.newspack.com/optimization/understanding-core-web-vitals/)_
 
 ### The four metrics
 
@@ -230,7 +230,7 @@ Navigate to `Yoast SEO > Settings > Advanced > Crawl optimization` and enable th
 
 ## 7. Homepage Optimization
 
-_Docs: [help.newspack.com/optimization/optimizing-your-home-page/](https://help.newspack.com/optimization/optimizing-your-home-page/)_
+_Docs: [help.newspack.com/optimization/best-practices-for-optimizing-your-home-page/](https://help.newspack.com/optimization/best-practices-for-optimizing-your-home-page/)_
 
 **Why it still matters**  
 Despite readers increasingly accessing content directly via article links, the homepage showcases publication identity, surfaces important stories, promotes partnerships, and drives newsletter signups and donation prompts.

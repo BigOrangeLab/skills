@@ -2,7 +2,7 @@
 
 ## 1. Initial GA4 Setup and Configuration
 
-_Docs: [help.newspack.com/analytics/getting-started/](https://help.newspack.com/analytics/getting-started/)_
+_Docs: [help.newspack.com/analytics/ga-api-custom-dimensions/](https://help.newspack.com/analytics/ga-api-custom-dimensions/)_
 
 ### Prerequisites
 
@@ -39,7 +39,7 @@ Custom dimensions are the step that makes event parameter values visible in GA4 
 
 ## 2. Auto-Collected Events and What They Track
 
-_Docs: [help.newspack.com/analytics/auto-collected-events/](https://help.newspack.com/analytics/auto-collected-events/)_
+_Docs: [help.newspack.com/analytics/ga4-auto-collected-events/](https://help.newspack.com/analytics/ga4-auto-collected-events/)_
 
 ### GA4 Enhanced Measurement Events
 
@@ -110,7 +110,7 @@ The following parameters are appended to all applicable Newspack custom events, 
 
 ## 3. Custom Reporting and Dashboards
 
-_Docs: [help.newspack.com/analytics/reporting/](https://help.newspack.com/analytics/reporting/)_
+_Docs: [help.newspack.com/creating-custom-reports-in-ga4/](https://help.newspack.com/creating-custom-reports-in-ga4/)_
 
 ### Building GA4 Explorations
 
@@ -139,7 +139,7 @@ Newspack intentionally excludes block-level interactions from its custom events 
 
 ## 4. Third-Party Analytics Integrations
 
-_Docs: [help.newspack.com/analytics/integrations/](https://help.newspack.com/analytics/integrations/)_
+_Docs: [help.newspack.com/integrations/](https://help.newspack.com/integrations/)_
 
 | Service                                                              | Role                                           | Notes                                                                                  |
 | -------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -204,7 +204,7 @@ Data is stored in **Google BigQuery**. No personally identifiable information is
 
 ### Onboarding
 
-1. Complete the signup form at `newspack.com/analytics-bundle`.
+1. Complete the signup form on the [Data Dashboard help page](https://help.newspack.com/analytics/newspack-data-dashboard/). The old `newspack.com/analytics-bundle` URL now redirects to the newspack.com home page.
 2. After signup, access the dashboard at `newspack.com/data-dashboard`.
 3. Authenticate using the email associated with the Newspack account.
 4. Training sessions are available to **Analytics Bundle subscribers only** and open after April 1.
