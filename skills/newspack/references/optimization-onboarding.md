@@ -21,7 +21,7 @@ Set up a reCAPTCHA account selecting v2. Then in Newspack Settings, select the m
 Open Yoast SEO in the toolbar, go to General, and complete the First-time configuration wizard.
 
 **Google Ad Manager** (if using)  
-Navigate to `Newspack > Settings > Connections > API` and connect using the email listed as Admin in GAM.
+Navigate to `Advertising > Display Ads > Providers > Google Ad Manager` and connect using the email listed as Admin in GAM.
 
 **Jetpack social sharing**  
 Go to `Jetpack > Settings > Social Sharing` and connect social accounts.
@@ -154,7 +154,7 @@ _Docs: [help.newspack.com/optimization/security-recommendations/](https://help.n
 **Two-factor authentication (2FA)**  
 Enforced via Jetpack SSO:
 
-1. In the WordPress dashboard go to `Newspack > Connections`
+1. In the WordPress dashboard go to `Newspack > Settings > Connections`
 2. Locate the Jetpack SSO section
 3. Toggle "Force two-factor authentication"
 

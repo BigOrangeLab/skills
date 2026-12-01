@@ -6,7 +6,7 @@ _Docs: [help.newspack.com/revenue/advertising/](https://help.newspack.com/revenu
 
 ### Activation
 
-Navigate to **Dashboard > Newspack > Advertising** to activate the Newspack Ads plugin. No ad server integrations are available until this plugin is explicitly activated.
+Navigate to **Advertising > Display Ads** (its own top-level admin menu) to activate the Newspack Ads plugin. No ad server integrations are available until this plugin is explicitly activated.
 
 ### Supported Ad Servers
 
@@ -181,7 +181,7 @@ For publishers requiring dedicated content gating (restricting post access by su
 
 | Failure Mode                           | Cause                                                     | Resolution                                                                        |
 | -------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| No ad server options visible           | Newspack Ads plugin not yet activated                     | Navigate to Dashboard > Newspack > Advertising and activate the plugin            |
+| No ad server options visible           | Newspack Ads plugin not yet activated                     | Navigate to Advertising > Display Ads and activate the plugin                     |
 | Third-party ad plugin conflicts        | Installing Advanced Ads or similar alongside Newspack Ads | Remove the third-party plugin; Newspack will not assist with its configuration    |
 | GAM features unavailable               | Using Broadstreet or no integration selected              | Switch to Google Ad Manager integration in the Advertising Wizard                 |
 | Ads appearing on inappropriate content | No suppression rules configured                           | Set Ad Suppression rules for relevant post types, categories, or individual posts |

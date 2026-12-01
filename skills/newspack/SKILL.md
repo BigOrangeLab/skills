@@ -5,7 +5,7 @@ compatibility: "Newspack-managed WordPress sites on WordPress.com infrastructure
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.2"
+    version: "1.3"
     written: "2026-12-01"
     written_against:
         newspack-plugin: "v6.59.1"
@@ -76,7 +76,11 @@ The monorepo also ships **Newspack Network**, **Newspack Multibranded Site**, **
 
 Since August 2026 the core plugins and both theme sets are developed in one monorepo: [Automattic/newspack-workspace](https://github.com/Automattic/newspack-workspace) (`plugins/` and `themes/`). The old per-plugin repos (`Automattic/newspack-plugin`, `newspack-ads`, `newspack-blocks`, `newspack-popups`, `newspack-newsletters`, `newspack-sponsors`, `newspack-listings`, `newspack-block-theme`) are archived and get no updates. Releases are tagged per package, for example `newspack@6.59.1` or `newspack-blocks@4.36.14`.
 
-- **Downloads** — stable zips are at the [Newspack Download Center](https://newspack.com/download-center). Newspack Newsletters, Republication Tracker Tool, and Super Cool Ad Inserter come from the WordPress.org plugin directory. Other packages (for example Newspack Listings and the Newspack Block Theme) and older versions are release assets on the [monorepo releases page](https://github.com/Automattic/newspack-workspace/releases). The Download Center can lag a few releases behind the monorepo.
+- **Downloads** — stable zips are at the [Newspack Download Center](https://newspack.com/download-center). Newspack Newsletters, Republication Tracker Tool, and Super Cool Ad Inserter come from the WordPress.org plugin directory. Other packages (for example Newspack Listings and the Newspack Block Theme) and older versions are release assets on the [monorepo releases page](https://github.com/Automattic/newspack-workspace/releases). The Download Center can lag several releases behind the monorepo (on 1 December 2026 it served plugin 6.56.10 while the latest release was 6.59.1). For the current stable version, check the monorepo releases, not the Download Center: `gh release list -R Automattic/newspack-workspace --exclude-pre-releases`, where the main plugin's tags are `newspack@<version>` and other packages use their own names (`newspack-blocks@…`, `newspack-theme@…`).
+- **Admin menus** — current builds use three top-level menus. Older help articles describe an earlier layout with everything under **Newspack** (Engagement, Reader Revenue, Advertising, Connections). Translate those paths with this map (checked against `newspack-workspace` main, 1 December 2026).
+    - **Newspack**: Dashboard and Settings. Settings tabs: Connections (plugins, APIs, Jetpack SSO, reCAPTCHA, analytics and custom events), Social, Syndication, SEO, Theme and Brand, Privacy, Collections, Print, Additional Brands, and Advanced Settings.
+    - **Audience**: Configuration (named Setup until Reader Activation is on; tabs: Content Gating, Checkout & Payment, Emails, My Account, Advanced Settings), Campaigns, Access Control, Donations, Subscriptions, Plans, Pricing Rules, Integrations, and Readers.
+    - **Advertising**: Display Ads (ad units, plus Providers such as Google Ad Manager) and Sponsors.
 - **PHP** — current monorepo builds declare `Requires PHP: 8.1`. Check the server's PHP version before upgrading from a pre-monorepo build.
 - **Newspack-hosted sites** — Newspack manages updates. This only matters for self-hosted or manually updated sites.
 - **Issues and pull requests** — open them on the monorepo.
@@ -157,9 +161,9 @@ Execute these in order after the site is migrated:
 
 1. **Admin email**: `Settings > General` — change from `newspack@a8c.com` to a publisher-domain address.
 2. **Google Site Kit**: Connect GA4 and Search Console. Grant `newspack@a8c.com` Editor Access to Analytics and Full User Access to Search Console.
-3. **reCAPTCHA**: Set up reCAPTCHA v2. The version must match exactly in both the reCAPTCHA account and `Newspack > Settings`. A v2/v3 mismatch silently breaks spam prevention.
+3. **reCAPTCHA**: Set up reCAPTCHA v2. The version must match exactly in both the reCAPTCHA account and `Newspack > Settings > Connections`. A v2/v3 mismatch silently breaks spam prevention.
 4. **Yoast SEO**: Open `Yoast SEO > General` in the toolbar and complete the First-time configuration wizard.
-5. **Google Ad Manager** (if using): `Newspack > Settings > Connections > API` — connect using the email that is Admin in GAM.
+5. **Google Ad Manager** (if using): `Advertising > Display Ads > Providers > Google Ad Manager` — connect using the email that is Admin in GAM.
 6. **Jetpack social sharing**: `Jetpack > Settings > Social Sharing` — connect social accounts.
 
 Allow 48–72 hours after GA4 custom dimension setup before data populates (see Analytics section).
@@ -241,14 +245,14 @@ _Docs: [help.newspack.com/revenue/advertising/](https://help.newspack.com/revenu
 
 #### Activation
 
-Navigate to `Dashboard > Newspack > Advertising` and activate the Newspack Ads plugin. Select an ad server integration: **Google Ad Manager** (primary, most documented) or **Broadstreet** (alternative for community/local news publishers). See [references/revenue.md](references/revenue.md#1-advertising-setup) for detailed placement and suppression guidance.
+Navigate to `Advertising > Display Ads` (its own top-level admin menu) and activate the Newspack Ads plugin. Select an ad server integration: **Google Ad Manager** (primary, most documented) or **Broadstreet** (alternative for community/local news publishers). See [references/revenue.md](references/revenue.md#1-advertising-setup) for detailed placement and suppression guidance.
 
 Newspack does not support third-party ad plugins such as Advanced Ads. If a publisher installs one, Newspack support is limited to turning ads off and checking PHP errors — no configuration assistance is provided.
 
 #### Google Ad Manager setup
 
 1. Sign up for a GAM account using the provided guide before connecting.
-2. Connect via `Newspack > Settings > Connections > API` using the GAM Admin email.
+2. Connect via `Advertising > Display Ads > Providers > Google Ad Manager` using the GAM Admin email.
 3. Configure global placements (sitewide ad positions) via the Advertising Wizard.
 4. Place individual ad units using the **Newspack Ad Block** (Gutenberg block) within content, or the **Ad Unit Widget** for sidebar/widget areas.
 5. Configure in-content ad insertion to automatically insert ads within article body content.
@@ -293,7 +297,7 @@ Publishers choose between two platform paths:
 
 Setup in three stages:
 
-1. **Payment gateway** — enable Stripe via `Dashboard > Newspack > Reader Revenue > Stripe` tab. Stripe is not available in all countries; use an alternative WooCommerce-compatible gateway if needed.
+1. **Payment gateway** — enable Stripe via `Audience > Configuration > Checkout & Payment`. Stripe is not available in all countries; use an alternative WooCommerce-compatible gateway if needed.
 2. **Salesforce CRM** (optional) — create a Connected App in Salesforce, obtain Consumer Key and Consumer Secret, enter both in Newspack settings. This is non-trivial and documented separately.
 3. **Donations block and landing page** — configure default donation amounts and tiers in the Donations block settings, then publish a donations landing page.
 
@@ -366,7 +370,7 @@ Append `utm_suppression=[value]` to newsletter links to exclude newsletter-sourc
 
 Deleting a campaign does NOT delete its prompts — prompts become unassigned, not removed.
 
-Publishers not collecting donations must immediately disable donation prompts in `Newspack > Campaigns` to avoid presenting irrelevant CTAs.
+Publishers not collecting donations must immediately disable donation prompts in `Audience > Campaigns` to avoid presenting irrelevant CTAs.
 
 ---
 
@@ -426,7 +430,7 @@ _Docs: [help.newspack.com/engagement/reader-activation-system/content-gating/](h
 
 Newspack runs two gating systems. Find out which one the site uses first.
 
-- **Access Control (current)** — native gating in the Newspack plugin, at `Newspack > Audience > Access Control`. It replaces WooCommerce Memberships. Each gate has content rules (posts, categories, tags) and access rules (Registered Access with optional metering, and/or Paid Access by subscription, one-time purchase, email domain, reader data, or institutional access). It also covers gate priority, per-post exemptions, RSS restrictions, group subscriptions, and institutional IP/email-domain access. Newspack enables it one site at a time; if the screen is missing, ask in `#newspack-help`. See [references/engagement.md](references/engagement.md#access-control-current).
+- **Access Control (current)** — native gating in the Newspack plugin, at `Audience > Access Control`. It replaces WooCommerce Memberships. Each gate has content rules (posts, categories, tags) and access rules (Registered Access with optional metering, and/or Paid Access by subscription, one-time purchase, email domain, reader data, or institutional access). It also covers gate priority, per-post exemptions, RSS restrictions, group subscriptions, and institutional IP/email-domain access. Newspack enables it one site at a time; if the screen is missing, ask in `#newspack-help`. See [references/engagement.md](references/engagement.md#access-control-current).
 - **WooCommerce Memberships (legacy)** — sites that set up gating before Access Control may still use it. It requires WooCommerce Memberships and Subscriptions, and the support team must configure it. The rest of this section describes that setup.
 
 #### Five block pattern configurations (WooCommerce Memberships)
@@ -480,17 +484,17 @@ The Reader Activation System (RAS) is the full audience engagement stack. It int
 1. Designate legal pages (privacy policy and terms of service) — must be published and designated before enabling RAS.
 2. Connect an ESP (Mailchimp or ActiveCampaign) via API key and enable at least one subscription list.
 3. Configure transactional email sender name, sender address, and contact address.
-4. Set up reCAPTCHA v3 under `Newspack > Connections`.
+4. Set up reCAPTCHA v3 under `Newspack > Settings > Connections`.
 5. Ensure Reader Revenue is configured (WooCommerce + Stripe).
 6. Customize default campaign prompts (registration, newsletter, donation overlays and inline variants).
 7. Click **Enable Reader Activation**.
 
-**Eight transactional email templates** with placeholder variables:
+**Eight transactional email templates** (`Audience > Configuration > Emails`) with placeholder variables:
 
 - Universal: `SITE_TITLE`, `SITE_CONTACT`, `SITE_URL`
 - Template-specific: `MAGIC_LINK_URL`, `VERIFICATION_URL`, `PASSWORD_RESET_LINK`, `DELETION_LINK`
 
-**Advanced settings** (`Newspack > Engagement > Reader Activation > Show Advanced Settings`)
+**Advanced settings** (`Audience > Configuration`: the ESP sync options are in its **Email Service Provider (ESP) Advanced Settings** panel; other options are on its **Advanced Settings** tab)
 
 - Force registration at WooCommerce checkout
 - Post-checkout newsletter subscription list presentation
@@ -642,7 +646,7 @@ Yoast Premium users: use `Yoast SEO > Settings > Advanced > Crawl optimization` 
 
 - Enforce passwords of 16+ characters (Newspack includes a built-in password strength meter).
 - Recommend 1Password (free for journalists; discounted for journalism organizations) or Bitwarden as password managers.
-- Enforce 2FA: `Newspack > Connections > Jetpack SSO > Force two-factor authentication`. Can be applied per role (Administrator, Editor, Author, Contributor).
+- Enforce 2FA: `Newspack > Settings > Connections > Jetpack SSO > Force two-factor authentication`. Can be applied per role (Administrator, Editor, Author, Contributor).
 - Enable generic "not found" error messages on login to prevent username enumeration.
 - Keep Administrator-level accounts to the minimum necessary; most editorial staff need Editor or below.
 - Audit user accounts regularly; remove stale or unnecessary accounts.
@@ -733,7 +737,7 @@ After completing any major configuration area, verify:
 
 ## Failure modes
 
-- **Ads not rendering** — Newspack Ads plugin may not be activated. Confirm at `Dashboard > Newspack > Advertising`. If a third-party ad plugin is also installed, it may conflict; Newspack support will not diagnose third-party ad plugin issues.
+- **Ads not rendering** — Newspack Ads plugin may not be activated. Confirm at `Advertising > Display Ads`. If a third-party ad plugin is also installed, it may conflict; Newspack support will not diagnose third-party ad plugin issues.
 - **Sponsor attribution not displaying** — Newspack Sponsors requires a Newspack theme. If the active theme is not a Newspack theme, attribution will not render regardless of configuration.
 - **Stripe not available** — Stripe is not supported in all countries. Use an alternative WooCommerce payment gateway and document the substitution for the TAM.
 - **WooCommerce Name Your Price or Subscriptions missing** — these are premium plugins included only for paid Newspack customers. Free-tier sites cannot use flexible amounts or recurring subscriptions.

@@ -233,7 +233,7 @@ All custom blocks are provided by the **Newspack Blocks** plugin. They appear in
 
 **Purpose**: Inline reader revenue block embedding a donation form. Supports one-time and recurring donation prompts directly within article or page content.
 
-**Dependencies**: Requires WooCommerce + Stripe (or alternative gateway) to be configured in `Newspack > Reader Revenue`.
+**Dependencies**: Requires WooCommerce + Stripe (or alternative gateway) to be configured in `Audience > Configuration > Checkout & Payment`.
 
 ---
 

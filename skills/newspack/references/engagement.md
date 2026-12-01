@@ -158,7 +158,7 @@ _Docs: [help.newspack.com/engagement/reader-activation-system/content-gating/](h
 
 Newspack now has two content gating systems. Check which one a site uses before you change anything.
 
-- **Access Control** — Newspack's native gating system, built into the Newspack plugin. It replaces WooCommerce Memberships. Newspack is switching it on one site at a time. If `Newspack > Audience > Access Control` is missing, ask in `#newspack-help` where the site is in the queue.
+- **Access Control** — Newspack's native gating system, built into the Newspack plugin. It replaces WooCommerce Memberships. Newspack is switching it on one site at a time. If `Audience > Access Control` is missing, ask in `#newspack-help` where the site is in the queue.
 - **WooCommerce Memberships** (legacy) — sites that set up gating before Access Control may still use it. The rest of this section after "Access Control" describes that setup.
 
 Not sure which one a site uses? Ask in `#newspack-help`.
@@ -167,7 +167,7 @@ _Docs: [Access Control](https://help.newspack.com/engagement/reader-activation-s
 
 ### Access Control (current)
 
-1. Go to `Newspack > Audience > Access Control` and click **Add Content Gate**.
+1. Go to `Audience > Access Control` and click **Add Content Gate**.
 2. Name the gate (internal only).
 3. Set **access rules**. Turn on Registered Access (log in; optional metering and email verification), Paid Access, or both. Paid Access conditions are alternatives: an active subscription, a one-time purchase with an access duration, a whitelisted email domain, reader data, or institutional access.
 4. Set **content rules**: all posts, categories, tags, or single posts. Selections of one type combine with OR; different types combine with AND. Turn on **Match any rule** to OR across types.
@@ -267,7 +267,7 @@ Readers provide only an email address to register; a password is required only w
 1. Designate legal pages — publish and designate your **Privacy Policy** and **Terms of Service** pages.
 2. Connect your ESP (Mailchimp or ActiveCampaign) via API key and enable at least one subscription list.
 3. Configure transactional email sender name, sender address, and contact address.
-4. Set up **reCAPTCHA v3** under **Newspack > Connections**.
+4. Set up **reCAPTCHA v3** under **Newspack > Settings > Connections**.
 5. Ensure Reader Revenue is configured with WooCommerce and Stripe.
 6. Customize default campaign prompts (registration overlay, newsletter overlay, donation overlay, and inline variants).
 7. Click **Enable Reader Activation**.
@@ -294,7 +294,7 @@ Campaign prompts can be targeted to each funnel stage. Targeting signals include
 
 ### Post-Activation Advanced Settings
 
-Navigate to **Newspack > Engagement > Reader Activation > Show Advanced Settings** to configure:
+Go to **Audience > Configuration** (called **Setup** until Reader Activation is enabled). ESP sync options are in the **Email Service Provider (ESP) Advanced Settings** panel; the rest are on the **Advanced Settings** tab. Options include:
 
 - Forced registration at WooCommerce checkout
 - Pre/post-checkout messaging
@@ -395,7 +395,7 @@ Newspack delegates social sharing entirely to **Jetpack Social** (formerly Jetpa
 ### Configuration
 
 1. Navigate to **Newspack > Settings** in the WordPress admin dashboard.
-2. Select the **Social** tab within the Engagement Wizard.
+2. Select the **Social** tab.
 3. Click the **Configure** link adjacent to the Publicize option.
 4. Follow Jetpack's support documentation to enable sharing and link social accounts.
 
@@ -440,7 +440,7 @@ Once accounts are connected, publishers can customize the snippet text (preview 
 ### Audience Management
 
 - **RAS UI components do not inherit Newspack Theme styles.** Colors and typography must be overridden with custom CSS.
-- **Publishers who do not collect donations must immediately disable donation prompts** in Newspack > Campaigns to avoid irrelevant CTAs.
+- **Publishers who do not collect donations must immediately disable donation prompts** in Audience > Campaigns to avoid irrelevant CTAs.
 - **To auto-enroll new registrants in a single newsletter list**, that list must be the only one enabled. Multiple enabled lists prevent single-list auto-enrollment.
 - **The WooCommerce password setup link email** can be toggled off under **WooCommerce > Settings > Accounts & Privacy** — this is a non-obvious setting that may cause confusion if left enabled unintentionally.
 - **The Reader Revenue platform (WooCommerce + Stripe) must be fully configured** before RAS can be enabled.
