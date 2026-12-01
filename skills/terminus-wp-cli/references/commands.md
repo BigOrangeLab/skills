@@ -25,8 +25,31 @@ terminus remote:wp <site>.live -- cache flush
 terminus remote:wp <site>.dev -- plugin list
 terminus remote:wp <site>.dev -- plugin activate <slug>
 terminus remote:wp <site>.dev -- plugin deactivate <slug>
-terminus remote:wp <site>.live --yes -- plugin update --all
 ```
+
+Activating and deactivating only change the database, so they work on any environment. Installing and updating change code, so they only work on dev or a multidev in SFTP mode. Use the next section for those.
+
+## Install or update plugins, themes, and core
+
+Test and live have a read-only codebase (and `DISALLOW_FILE_MODS`), so `plugin install`/`update`, `theme install`/`update` and `core update` fail there. Make the change on dev, commit it, and deploy it:
+
+```bash
+terminus connection:set <site>.dev sftp
+terminus remote:wp <site>.dev --yes -- plugin update --all     # or: plugin install <slug>
+terminus env:diffstat <site>.dev                               # review changed files
+terminus env:commit <site>.dev --message="Update plugins"
+terminus connection:set <site>.dev git                         # optional: back to Git mode
+
+terminus env:deploy <site>.test --updatedb --note="Update plugins"
+terminus env:clear-cache <site>.test
+# test, then:
+terminus env:deploy <site>.live --updatedb --note="Update plugins"
+terminus env:clear-cache <site>.live
+```
+
+- `env:deploy <site>.test --sync-content` first copies live's database and files over test. Use it when you want to test against current content, and never when test has data you need to keep.
+- Activation and other settings don't deploy with code. Run `plugin activate <slug>` on each environment after deploying, or manage that configuration in code.
+- If the site's code is managed in an external Git repo or with Composer, commit the change there instead of using SFTP mode on dev.
 
 ## Options
 
@@ -91,7 +114,7 @@ Terminus flags go before `--`. WP-CLI flags go after it. WP-CLI rejects Terminus
 Example combining Terminus and WP-CLI flags:
 
 ```bash
-terminus remote:wp <site>.live --yes --no-interaction -- plugin update --all
+terminus remote:wp <site>.dev --yes --no-interaction -- plugin update --all
 ```
 
 ## Further reading
