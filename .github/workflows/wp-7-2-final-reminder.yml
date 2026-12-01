@@ -1,0 +1,63 @@
+name: WordPress 7.2 final release skill refresh reminder
+
+# One-off reminder: the morning after the WordPress 7.2 final release (scheduled
+# 8 December 2026), open an issue to re-verify the wp-7-2-upgrade skill, which was
+# last verified against 7.2 RC4. Cron has no year field, so the job checks the
+# date and only acts in 2026. Delete this file after it fires.
+
+on:
+    schedule:
+        - cron: "0 14 9 12 *" # 9 December, 14:00 UTC (09:00 America/New_York)
+    workflow_dispatch: # Manual run opens the issue regardless of date
+
+permissions:
+    issues: write
+
+jobs:
+    remind:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Open the final-release refresh issue
+              uses: actions/github-script@v7
+              with:
+                  script: |
+                      if (context.eventName === 'schedule' && new Date().getUTCFullYear() !== 2026) {
+                        core.info('Not 2026; this one-off reminder has already served its purpose.');
+                        return;
+                      }
+
+                      const title = 'Refresh wp-7-2-upgrade against the WordPress 7.2 final release';
+                      const { data: existing } = await github.rest.issues.listForRepo({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        state: 'all',
+                        per_page: 100,
+                      });
+                      if (existing.some((issue) => issue.title === title)) {
+                        core.info('Reminder issue already exists; nothing to do.');
+                        return;
+                      }
+
+                      const body = [
+                        '@georgestephanis WordPress 7.2 was scheduled for release on 8 December 2026. The `wp-7-2-upgrade` skill was last verified against **7.2 RC4** (`branches/7.2` r65852, Gutenberg `wp/7.2@423bdf3`; see #18). First confirm 7.2 actually shipped (https://wordpress.org/news/category/releases/); if it slipped, rerun this workflow manually once it does.',
+                        '',
+                        '## Checklist',
+                        '',
+                        '- [ ] List `wordpress-develop` commits on the `7.2` branch after r65852 through the 7.2.0 release, and any Gutenberg pin bump after `423bdf3`. Check each developer-facing one against the skill.',
+                        '- [ ] Re-confirm the high-impact claims in the release source: `wp_kses()` HTML API default (`wp_kses_force_legacy_parser`), Secrets API still absent, dashboard widgets still reverted, 144 mapped Dashicons, `PluginPostExcerpt` not rendered.',
+                        '- [ ] Check for dev notes or Field Guide updates published after 1 December (https://make.wordpress.org/core/tag/dev-notes-7-2/).',
+                        '- [ ] Change the skill from pre-release to released: drop the "not released yet" wording and "in the RC" status labels in `SKILL.md` and the references, and set `metadata.written_against.wordpress` to `7.2` (or the shipped version), plus `metadata.updated`.',
+                        '- [ ] Update the schedule and status tables in `references/sources.md` with the actual release date.',
+                        '- [ ] Re-check `references/adoption-opportunities.md` against anything that changed, and re-run `scripts/audit-wp-72.sh` on a fixture.',
+                        '- [ ] Update the README row and the `CLAUDE.md` entry, and run `npm run lint`.',
+                        '- [ ] Delete `.github/workflows/wp-7-2-final-reminder.yml`.',
+                      ].join('\n');
+
+                      const { data: issue } = await github.rest.issues.create({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        title,
+                        body,
+                        assignees: ['georgestephanis'],
+                      });
+                      core.info(`Opened ${issue.html_url}`);
