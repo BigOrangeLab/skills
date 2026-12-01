@@ -77,9 +77,20 @@ WordPress 7.0 raised the PHP floor to 7.4.0. If the repo has dropped WP 6.x supp
 
 ## Repos pinned below `@wordpress/scripts` 36 (older Node.js)
 
-Use this when the repo's Node.js cannot meet the 36+ floor (`^22.22.2 || ^24.15.0 || >=26`) and you pinned an older major per [toolchain.md](toolchain.md#nodejs-version-and-which-major-to-install).
+Use this when the repo's Node.js cannot meet the 36+ floor (`^22.22.2 || ^24.15.0 || >=26`) and you pinned an older major per [toolchain.md](toolchain.md#nodejs-version-and-which-major-to-install). Node 20 has been end of life since 2026-04-30, so treat this path as a stopgap and record the Node upgrade as follow-up work.
 
 - **35.x** (Node `^20.19.0 || >=22.13.0`): already on Stylelint 17, still on wp-prettier 3.0.3. `lint-style` uses the older static config detection, so it does not pick up ancestor or `~/.config/stylelint` configs.
+- **Companion packages on Node 20:** the current majors (`@wordpress/stylelint-config` 27, `@wordpress/prettier-config` 5, `@wordpress/eslint-plugin` 28) require Node `>=22.13.0`. Pin the majors `@wordpress/scripts` 35 itself depends on, which still allow Node 20:
+
+    ```bash
+    npm install --save-dev @wordpress/scripts@^35 \
+      @wordpress/stylelint-config@^25 \
+      @wordpress/prettier-config@^4 \
+      @wordpress/eslint-plugin@^26
+    ```
+
+    Only add the companions the repo needs. `@wordpress/stylelint-config@^26` also allows Node 20.
+
 - **34.x** (Node `>=18.12.0`): Stylelint 16 and wp-prettier 3.0.3. `@wordpress/stylelint-config` 25+ requires Stylelint 17, so pin `@wordpress/stylelint-config@^24` (peers: `stylelint` `^16.8.2`, `stylelint-scss` `^6.4.0`).
 - For the `format:check` script on either, install `prettier@npm:wp-prettier@^3.0.3` and drop `cjs`, `cts`, `mjs`, and `mts` from the glob. Before 36, `wp-scripts format` does not expand directories to those extensions.
 - When the repo later moves to Node 22.22+/24.15+, upgrading to 36+ brings the Prettier 3.9.6 reformat — see [Upgrading across 36.0.0](toolchain.md#upgrading-wordpressscripts-across-3600).

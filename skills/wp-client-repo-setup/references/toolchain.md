@@ -10,18 +10,22 @@ Canonical packages, config templates, and script conventions for the setup skill
 
 ```bash
 composer require --dev \
-  squizlabs/php_codesniffer \
-  wp-coding-standards/wpcs \
+  "squizlabs/php_codesniffer:^3.13.6" \
+  "wp-coding-standards/wpcs:^3.4.1" \
   dealerdirect/phpcodesniffer-composer-installer
 ```
 
-**Security:** WPCS 3.4.1 fixes an arbitrary command execution issue in the `WordPress.WP.EnqueuedResourceParameters` sniff, part of the default `WordPress` ruleset this skill scaffolds. Pin `wp-coding-standards/wpcs` to `^3.4.1` (not just `^3.3`) — this matters even for internal repos, since PHPCS is often run against contributor branches or PRs.
+**Security:** WPCS 3.4.1 fixes an arbitrary command execution issue in the `WordPress.WP.EnqueuedResourceParameters` sniff (GHSA-3pwp-g2mj-5p3v), part of the default `WordPress` ruleset this skill scaffolds. PHPCS 3.13.6 fixes command injection through crafted filenames when the `gitblame`, `hgblame`, or `svnblame` report is used (GHSA-hmqg-cxww-wqhq). Pin both as above (not just `^3.3` / `^3.7`). This matters even for internal repos, since PHPCS is often run against contributor branches or PRs.
+
+**Do not use PHPCS 4.x yet.** WPCS 3.4.1 requires `squizlabs/php_codesniffer` `^3.13.5`; PHPCS 4 support is pending in [WordPress/WordPress-Coding-Standards#2767](https://github.com/WordPress/WordPress-Coding-Standards/issues/2767). A repo that already requires PHPCS `^4` will fail to resolve with WPCS. Move it back to `^3.13.6`. Old pins such as PHPCS 3.7.x also fail to resolve with WPCS 3.4.1.
 
 Add PHP compatibility checks when the target PHP floor matters:
 
 ```bash
-composer require --dev phpcompatibility/phpcompatibility-wp
+composer require --dev "phpcompatibility/phpcompatibility-wp:^2.1"
 ```
+
+Use the stable 2.1.x line, which runs on PHPCS 3. The 3.0.0-alpha releases target PHPCS 4 (PHPCS 3 support is soft-dropped) and tell you to remove your own `dealerdirect/phpcodesniffer-composer-installer` require-dev. Do not take the alpha by default.
 
 ### Minimum `phpcs.xml.dist` template
 
@@ -78,7 +82,11 @@ Check the Node.js version the repo and its CI actually run (`node --version`, `.
 | 35.x                 | `^20.19.0 \|\| >=22.13.0`          | wp-prettier 3.0.3 / 17       |
 | 34.x                 | `>=18.12.0`                        | wp-prettier 3.0.3 / 16       |
 
-If the repo's Node does not satisfy the current major, pin the newest major it does satisfy (for example `npm install --save-dev @wordpress/scripts@^35`) rather than bumping the repo's Node version as a side effect of a tooling pass. Raise the Node upgrade separately.
+Node 20 reached end of life on 2026-04-30, so pinning `@wordpress/scripts@^35` to stay on Node 20 leaves the repo on an unsupported runtime. Prefer upgrading the repo to a supported Node LTS (22.22.2+, 24.15.0+, or 26) and installing the current major. Raise that Node upgrade with the user as its own change, not as a silent side effect of a tooling pass.
+
+The companion packages follow the same floor. Current `@wordpress/stylelint-config` (27.x), `@wordpress/prettier-config` (5.x), and `@wordpress/eslint-plugin` (28.x) all declare Node `>=22.13.0`, so an unpinned `npm install --save-dev` of any of them fails the engines check on Node 20. Check with `npm view <pkg> engines`.
+
+If the Node upgrade is not possible yet, pin `@wordpress/scripts@^35` and pin the companion packages to the majors that still support Node 20. See [toolchain-legacy.md](toolchain-legacy.md#repos-pinned-below-wordpressscripts-36-older-nodejs).
 
 ### Required package
 
@@ -182,7 +190,7 @@ Every profile uses the [required Composer packages](#required-packages), the [`p
 
 ### `phpcs-only`
 
-No `package.json` changes, even when JS or CSS files are present. PHPCS 3 also scans `.js` and `.css` files by default, so restrict it to PHP in `phpcs.xml.dist` or it will report on the front-end files this profile deliberately leaves alone:
+No `package.json` changes, even when JS or CSS files are present. PHPCS 3 also scans `.js` and `.css` files by default (PHPCS 4 removed JS and CSS scanning), so restrict it to PHP in `phpcs.xml.dist` or it will report on the front-end files this profile deliberately leaves alone:
 
 ```xml
 <arg name="extensions" value="php"/>
