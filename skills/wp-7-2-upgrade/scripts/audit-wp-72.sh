@@ -4,11 +4,13 @@
 # and adoption opportunities.
 #
 # Usage:
-#   ./audit-wp-72.sh [path] [--adopt] [--max N]
+#   ./audit-wp-72.sh [path] [--no-adopt] [--max N]
 #
-#   path      Directory to scan. Defaults to the current directory.
-#   --adopt   Also report ADOPT-level findings (new 7.2 APIs you could use).
-#   --max N   Maximum matches shown per check. Default 20.
+#   path        Directory to scan. Defaults to the current directory.
+#   --no-adopt  Skip ADOPT-level findings (existing code or plugins a 7.2
+#               feature could replace; see references/adoption-opportunities.md).
+#   --adopt     Accepted for compatibility; ADOPT findings are on by default.
+#   --max N     Maximum matches shown per check. Default 20.
 #
 # Exit codes:
 #   0  no HIGH or MEDIUM findings
@@ -23,14 +25,15 @@ set -o pipefail
 
 ROOT="."
 MAX=20
-SHOW_ADOPT=0
+SHOW_ADOPT=1
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--adopt) SHOW_ADOPT=1; shift ;;
+		--no-adopt) SHOW_ADOPT=0; shift ;;
 		--max)   MAX="${2:-20}"; shift 2 ;;
 		-h|--help)
-			sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+			sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'
 			exit 0 ;;
 		-*) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
 		*)  ROOT="$1"; shift ;;
@@ -116,6 +119,7 @@ printf '%sScanning: %s%s\n\n' "$DIM" "$ROOT" "$RST"
 
 BC="references/breaking-changes.md"
 NA="references/new-apis.md"
+AO="references/adoption-opportunities.md"
 CODE="php js jsx ts tsx mjs cjs html"
 JS="js jsx ts tsx mjs cjs"
 CONF="php js json yml yaml toml conf *htaccess nginx*"
@@ -147,6 +151,26 @@ scan "Removed prop: InspectorControls __experimentalGroup" HIGH \
 	'__experimentalGroup' \
 	"$BC §3"
 
+scan "data-wp-bind--on* (stripped from server output; use data-wp-on--)" HIGH \
+	"$CODE" \
+	'data-wp-bind--on' \
+	"$BC §3"
+
+scan "PluginPostExcerpt fill (not rendered by the DataForm post sidebar)" HIGH \
+	"$JS" \
+	'PluginPostExcerpt' \
+	"$BC §10"
+
+scan "Renamed/removed @wordpress/icons (lockOutline, lockSmall; file is now folder)" HIGH \
+	"$JS" \
+	'\b(lockOutline|lockSmall)\b|import[^;]*\bfile\b[^;]*@wordpress/icons' \
+	"$BC §9 (Beta 5–RC4)"
+
+scan "Upload handling tied to async-upload.php (client-side REST uploads bypass it)" HIGH \
+	"php js" \
+	"upload-attachment|async-upload\.php|plupload_default_params|wp_handle_upload_prefilter" \
+	"$BC §12"
+
 # ---------------------------------------------------------------- MEDIUM
 
 scan "Concatenation/compression constants (no longer read)" MED \
@@ -174,15 +198,50 @@ scan "\"Howdy\" handling (moved from my-account to user-info)" MED \
 	'Howdy' \
 	"$BC §4"
 
-scan "CSS on core admin menu/toolbar icon glyphs (now inline SVG)" MED \
+scan "CSS on admin menu/toolbar icon glyphs (core and mapped Dashicons are now inline SVG)" MED \
 	"css scss sass less" \
 	'(wp-menu-image|dashicons-before|ab-icon)[^{]*::?before' \
 	"$BC §5"
 
-scan "Dashboard Activity widget (Recent Comments moved to its own widget)" MED \
+scan "Plugin menu Dashicon — may now render as SVG (144 mapped, incl. admin-generic); check get_admin_icon_name_for_dashicon()" MED \
 	"php" \
-	"dashboard_activity|dashboard_recent_comments" \
+	"add_(menu|object|utility)_page\\(.*['\"]dashicons-|['\"]menu_icon['\"][[:space:]]*=>[[:space:]]*['\"]dashicons-" \
+	"$BC §5"
+
+scan "Toolbar title or At a Glance markup relying on Dashicon spans" MED \
+	"php" \
+	"ab-icon|dashboard_glance_items" \
+	"$BC §5"
+
+scan "JS entity action/field registration (no-op in 7.2; register in PHP)" MED \
+	"$JS" \
+	'(un)?registerEntity(Action|Field)\b' \
+	"$BC §10"
+
+scan "Beta-era dashboard code (On This Day / separate Recent Comments widget were reverted)" MED \
+	"php css scss js" \
+	"dashboard_recent_comments|wp_dashboard_on_this_day|on-this-day" \
 	"$BC §7"
+
+scan "Secrets API calls (pulled from 7.2 — guard with function_exists)" MED \
+	"php" \
+	"wp_(set|get|delete|list|retire)_(network_)?secret|wp_import_option_as_secret|WP_SECRETS_KEY|manage_secrets" \
+	"$NA — Secrets API"
+
+scan "data-wp-html with a suffix/unique ID or on a void/text-only element (ignored)" MED \
+	"$CODE" \
+	'data-wp-html--|<(textarea|title|script|style|iframe|img|input|br)[^>]*data-wp-html' \
+	"$NA — Interactivity API: data-wp-html"
+
+scan "Application password hooks (now receive unslashed data)" MED \
+	"php" \
+	"wp_(create|update)_application_password['\"]" \
+	"$BC §9 (Beta 5–RC4)"
+
+scan "Bundled @wordpress UI packages (update for CSS class collisions, or load from core)" MED \
+	"json" \
+	'"@wordpress/(components|ui|dataviews|admin-ui|grid)"[[:space:]]*:' \
+	"$BC §9 (Beta 5–RC4)"
 
 scan "Rewrite rules or query arg named 'random' (new core /random/ URLs and query var)" MED \
 	"php" \
@@ -241,32 +300,107 @@ scan "Imgur / someecards embeds (oEmbed providers removed)" LOW \
 	'imgur\.com|someecards\.com' \
 	"$BC §9"
 
-# ---------------------------------------------------------------- ADOPT
+scan "?rest_route= under wp-admin (ignored since 7.1.5)" LOW \
+	"php js" \
+	'rest_route=' \
+	"$BC §11"
 
-scan "Credential stored in a plaintext option — could use the Secrets API" ADOPT \
+scan "REST comment query args (status is now always an array)" LOW \
 	"php" \
-	"(get|update|add)_option\([[:space:]]*['\"][a-z0-9_-]*(api_?key|secret|token|password|client_secret)[a-z0-9_-]*['\"]" \
-	"$NA — Secrets API"
+	"rest_comment_query|\\\$request\\[[[:space:]]*['\"]status['\"]" \
+	"$BC §9 (Beta 5–RC4)"
+
+scan "jQuery Form (4.4.0: strict JSON parsing)" LOW \
+	"php js" \
+	"jquery-form|\\.ajaxForm\\(|\\.ajaxSubmit\\(" \
+	"$BC §9 (Beta 5–RC4)"
+
+scan "Themes submenu edited by numeric index (Add Theme restored at 6)" LOW \
+	"php" \
+	"\\\$submenu\\[[[:space:]]*['\"]themes\\.php['\"][[:space:]]*\\][[:space:]]*\\[[[:space:]]*[0-9]" \
+	"$BC §9 (Beta 5–RC4)"
+
+scan "Manually firing entity init actions (registry no longer reopens)" LOW \
+	"php" \
+	"do_action\\([[:space:]]*['\"]wp_entity_(fields|actions)_api_init" \
+	"$NA — Entity fields and actions registries"
+
+scan "webpack-dev-server options removed in wp-scripts 37 (sockjs, proxy bypass)" LOW \
+	"js cjs mjs" \
+	'sockjs|bypass[[:space:]]*:' \
+	"$BC §9 (Node / wp-scripts row)"
+
+# ---------------------------------------------------------------- ADOPT
+# Existing functionality a 7.2 feature could replace or improve. Suggestions,
+# not problems: check the "Worth it when" column in adoption-opportunities.md.
+
+# scan_plugins LABEL PATTERN REFERENCE — match installed plugin directory names.
+scan_plugins() {
+	label="$1"; pattern="$2"; ref="$3"
+	[ "$SHOW_ADOPT" -eq 0 ] && return 0
+	out=$( find "$ROOT" -type d -path '*/wp-content/plugins/*' -prune -print 2>/dev/null \
+		| grep -E '/wp-content/plugins/[^/]+$' | grep -iE "$pattern" | head -n "$MAX" )
+	[ -z "$out" ] && return 0
+	ADOPT_COUNT=$((ADOPT_COUNT + 1))
+	printf '%s[ADOPT]%s %s%s%s\n' "$GRN" "$RST" "$BOLD" "$label" "$RST"
+	printf '%s        → %s%s\n' "$DIM" "$ref" "$RST"
+	printf '%s\n' "$out" | sed 's/^/        /'
+	printf '\n'
+}
+
+scan_plugins "Random-post plugin — core /random/ URLs may replace it" \
+	'random' \
+	"$AO — Plugins core can now replace"
+
+scan "Custom random-post redirect code — core /random/ URLs may replace it" ADOPT \
+	"php" \
+	"['\"]orderby['\"][[:space:]]*=>[[:space:]]*['\"]rand['\"]" \
+	"$AO — Plugins core can now replace"
 
 scan "innerHTML in Interactivity code — could use data-wp-html" ADOPT \
 	"$JS" \
 	'\.innerHTML[[:space:]]*=' \
-	"$NA — Interactivity API: data-wp-html"
+	"$AO — Custom code"
 
-scan "dashicons-* admin menu icon — could use a registered SVG icon name" ADOPT \
+scan "Ability registration — permission_callback may become required_capabilities" ADOPT \
+	"php" \
+	'wp_register_ability\(' \
+	"$AO — Custom code"
+
+scan "Editor sidebar fields via PluginDocumentSettingPanel — could be entity fields" ADOPT \
+	"$JS" \
+	'PluginDocumentSettingPanel' \
+	"$AO — Custom code"
+
+scan "dashicons-* menu icon — could use a registered SVG icon name" ADOPT \
 	"php" \
 	"add_menu_page\(.*['\"]dashicons-" \
-	"$NA — Icons"
+	"$AO — Plugins core can now replace"
 
 scan "Hand-written text-shadow or gradient-text CSS — could use block supports" ADOPT \
 	"css scss" \
 	'text-shadow:|background-clip:[[:space:]]*text' \
-	"$NA — Block supports"
+	"$AO — Theme CSS"
 
 scan "wp_count_posts on hot paths — pre_wp_count_posts can short-circuit it" ADOPT \
 	"php" \
 	'wp_count_(posts|attachments)\(' \
-	"$NA — Smaller additions"
+	"$AO — Custom code"
+
+scan "Feed namespaces echoed in rss2_ns/atom_ns — could use wp_feed_namespaces" ADOPT \
+	"php" \
+	"add_action\([[:space:]]*['\"](rss2|atom|rdf)_ns['\"]" \
+	"$AO — Custom code"
+
+scan "Multisite options via update_blog_option — could be register_site_meta" ADOPT \
+	"php" \
+	'(update|add)_blog_option\(' \
+	"$AO — Custom code"
+
+scan "/.well-known/change-password handled outside WordPress — wp_change_password_url" ADOPT \
+	"$CONF" \
+	'well-known/change-password' \
+	"$AO — Custom code"
 
 # ---------------------------------------------------------------- summary
 
@@ -277,7 +411,7 @@ printf '  %sLOW%s    %d check(s) with findings\n' "$BLU" "$RST" "$LOW_COUNT"
 if [ "$SHOW_ADOPT" -eq 1 ]; then
 	printf '  %sADOPT%s  %d check(s) with findings\n' "$GRN" "$RST" "$ADOPT_COUNT"
 else
-	printf '  %sADOPT%s  not run (pass --adopt)\n' "$DIM" "$RST"
+	printf '  %sADOPT%s  skipped (--no-adopt)\n' "$DIM" "$RST"
 fi
 printf '\n'
 
