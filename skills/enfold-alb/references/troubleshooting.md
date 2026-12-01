@@ -17,12 +17,32 @@ Symptoms: the ALB canvas is blank, elements do not drag, or the page shows a raw
 3. **Deactivate plugins** in halves until the console clears.
 4. **Memory** — a very large ALB page can exhaust PHP memory during parse. Raise `WP_MEMORY_LIMIT` / `memory_limit` and retry.
 5. **Confirm the post type supports ALB** — see `avf_alb_supported_post_types` in [developer-api.md](developer-api.md).
+6. **On a phone, Enfold 8.3 only** — the builder pushed the page off screen. Fixed in 8.3.1, where the element panel folds to an "Elements" button.
 
 ## The page looks empty after switching editors
 
 Expected, not a bug. ALB and the default (classic/block) editor read **different data**: ALB from `_aviaLayoutBuilderCleanData`, the default editor from `post_content` as WordPress wrote it. Switching does not convert anything.
 
 Recovery: switch back. The other dataset is still intact unless the post was saved in the new mode. If it was saved, check post revisions — Enfold stores ALB meta on revisions (`_aviaLayoutBuilder_active`, `_aviaLayoutBuilderCleanData`, `_avia_builder_shortcode_tree` are all revision-tracked).
+
+## An imported page ends in a critical error
+
+Two import paths used to corrupt the quotes inside element settings:
+
+- Content whose element-setting quotes were converted before export.
+- The WordPress Importer's "rewrite urls" option, which runs the page through an HTML parser that encodes every quote.
+
+Enfold 8.2+ repairs both as the page is written and logs each repair to the PHP error log. On 7.x and 8.0–8.1, fix the quotes in `post_content` and `_aviaLayoutBuilderCleanData` by hand (back up first), or re-import without "rewrite urls".
+
+Also on 8.1+: the element settings window opens for an element whose shortcode is not available on this site (for example, a plugin-dependent element imported without its plugin). On earlier versions it failed to open.
+
+## Script or embed removed after an author saved the page
+
+Enfold 8.3.1+ cleans ALB content on save for users without `unfiltered_html` (Contributors, Authors, and site admins on multisite), and shows a notice. Have an administrator or editor with `unfiltered_html` add the script, or move it into a child-theme hook.
+
+## An author lost access to custom elements after updating
+
+From Enfold 8.3.1, _Custom Elements Management → Editors and Admins_ means editors and administrators only. Before 8.3.1 it also let Authors and Contributors in. The changelog names no replacement option for authors. Ask before changing roles or capabilities.
 
 ## Duplicating an ALB page produces a broken copy
 

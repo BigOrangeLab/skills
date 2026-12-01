@@ -1,6 +1,6 @@
 # ALB element catalog and shortcode grammar
 
-Catalog extracted from Enfold **7.1.6** (`config-templatebuilder/avia-shortcodes/`). Tag names are stable across 4.x–7.x; individual attributes are not.
+Catalog extracted from Enfold **7.1.6** (`config-templatebuilder/avia-shortcodes/`) and checked against the 8.0–8.3.2 changelog. Tag names are stable across 4.x–8.x; individual attributes are not. The only element added in 8.x so far is **List Menu** (8.0); see below.
 
 ## Shortcode grammar
 
@@ -85,8 +85,11 @@ Structure. Several are full-width-only and cannot be nested inside a column.
 | `av_comments_list`    | Comments               | self    |
 | `av_social_share`     | Social Buttons         | self    |
 | `av_submenu`          | Fullwidth Sub Menu     | wraps   |
+| _unverified_          | List Menu (8.0+)       | —       |
 | `av_sidebar`          | Widget Area            | self    |
 | `avia_sc_search`      | Search                 | self    |
+
+**List Menu (Enfold 8.0+).** Shows a WordPress menu or a custom list of links, vertically or horizontally. Unlike Fullwidth Sub Menu, it can sit inside a column. Its shortcode tag is not in the public changelog or docs. Before writing it by hand, read the tag from the element's PHP (`shortcode_insert_button()` in its folder under `avia-shortcodes/`), or add one in the builder and read it back in debug mode. Docs: `https://kriesi.at/documentation/enfold/list-menu/`.
 
 ## Media Elements
 
@@ -110,6 +113,8 @@ Structure. Several are full-width-only and cannot be nested inside a column.
 | `av_google_map`           | Google Map             | wraps   |
 | `av_leaflet_map`          | OSM — Leaflet Map      | wraps   |
 | `av_partner`              | Partner / Logo Element | wraps   |
+
+Enfold 8.2+ offers privacy-enhanced video URLs (youtube-nocookie.com, Vimeo "Do Not Track") for the Video element, background videos, Masonry, and Gallery. Read the option's attribute name from the element's `popup_elements()` before setting it by script.
 
 ## Plugin-dependent elements
 
@@ -145,6 +150,8 @@ Usable inside text content rather than as builder elements: `av_dropcap1`, `av_d
 ### Two columns
 
 The first column carries a bare `first` attribute; the last carries `last`.
+
+On Enfold 8.3+, the first column in a row can also style the whole row (background color, borders, rounded corners, responsive padding). Those options live on the first column's shortcode. Read their attribute names from `columns.php` before writing them by script.
 
 ```text
 [av_one_half first min_height='' vertical_alignment='' space='' custom_margin=''

@@ -1,14 +1,14 @@
 ---
 name: enfold-alb
 description: "Use when building, editing, extending, or programmatically generating page content for the Enfold theme's Avia Advanced Layout Builder (ALB) — shortcode structure, element catalog, ALB post meta, custom elements, dynamic content, and the classic/block editor switch."
-compatibility: "Enfold 7.x (verified against 7.1.6) on WordPress 5.x+. Element set and developer filters largely apply back to Enfold 4.5; version-specific notes are called out inline. ALB ships only with Enfold — it is not sold as a standalone plugin."
+compatibility: "Enfold 7.x and 8.x (checked against 8.3.2; element catalog extracted from 7.1.6) on WordPress 5.x+. Element set and developer filters largely apply back to Enfold 4.5; version-specific notes are called out inline. ALB ships only with Enfold — it is not sold as a standalone plugin."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-08-26"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        enfold: "7.1.6"
+        enfold: "8.3.2"
 ---
 
 # Enfold — Avia Advanced Layout Builder (ALB)
@@ -82,10 +82,12 @@ Follow the grammar and nesting rules in [references/elements.md](references/elem
 - The **first column in a row** carries the bare `first` attribute; the last carries `last`.
 - Every element gets a unique `av_uid='av-xxxxx'`. Duplicates are repaired on save, but generate distinct values when writing content yourself.
 
+**Builder UI by version.** Enfold 8.0 moved the element panel from the top toolbar into a searchable, resizable sidebar with collapsible sections. _Enfold → Layout Builder → Position Of The Element Panel_ switches back to the 7.x toolbar. 8.0 also added the **List Menu** element (a menu or link list that can sit inside a column). Its shortcode tag is not documented publicly; read it from the theme before writing it by hand.
+
 ### 4. Reuse layouts instead of rebuilding them
 
-- **ALB Templates** — save the current page layout by name via the _Templates_ control at the top right of the builder, then load it on another page.
-- **Custom Element Templates (CET)** — predefine and optionally _lock_ an element's settings so every new instance inherits them; locked options propagate to existing instances on reload. Enable under _Enfold → Custom Elements_.
+- **ALB Templates** — save the current page layout by name via the builder's _Templates_ control, then load it on another page. (On 7.x the control sits at the top right of the builder.)
+- **Custom Element Templates (CET)** — predefine and optionally _lock_ an element's settings so every new instance inherits them; locked options propagate to existing instances on reload. Enable under _Enfold → Custom Elements_. From 8.3.1 the _Editors and Admins_ setting excludes Authors and Contributors.
 - **Custom Layout & Dynamic Content** — build a reusable layout section (a CPT) and drop it into posts with the `av_custom_layout` element, filling fields from post data with `{wp_post_title}`-style dynamic content. Enable under _Enfold → Layout Builder → Custom Layout And Dynamic Content_.
 
 See [references/developer-api.md](references/developer-api.md) for the dynamic-content syntax and its modal-field escaping rule.
@@ -132,7 +134,7 @@ To force ALB on and hide the editor switch, return `true` from `avf_force_alb_us
 - **Front end matches** — view the page logged out. Compare against the builder preview; a full-width element that suddenly sits inside a container usually means it was nested illegally.
 - **Shortcode balance** — Enfold ships a validator at _Enfold → Layout Builder_ ("check the content" / shortcode tree). It reports unbalanced tags and prints the parsed tree.
 - **Meta consistency** — `_aviaLayoutBuilderCleanData` and `post_content` should be identical after a save. If you wrote content programmatically, confirm both.
-- **After adding a custom element** — it appears in the correct builder tab, its modal opens, and its shortcode round-trips through a save unchanged.
+- **After adding a custom element** — it appears in the correct builder tab (a collapsible section of the element sidebar on 8.0+), its modal opens, and its shortcode round-trips through a save unchanged.
 - **Clear caches** — Enfold merges and caches CSS/JS per page. After changing styling or element output, clear the server cache and _Enfold → Performance → Delete old CSS and JS files_; otherwise you are inspecting stale output.
 
 ## Failure modes
@@ -145,6 +147,7 @@ To force ALB on and hide the editor switch, return `true` from `avf_force_alb_us
 - **Builder will not load** — almost always a JS error from a plugin conflict or a merged-script cache. Test with plugins disabled and script merging off before suspecting the theme.
 - **Editing the debug textarea** has no safety net; a missing quote or bracket silently destroys the layout on save.
 - **Customizations in the parent theme** are lost on theme update. Everything goes in the child theme.
+- **Scripts vanish after a low-privilege user saves** — Enfold 8.3.1+ cleans ALB content for users without `unfiltered_html`. Users also cannot change ALB content on pages they may not edit.
 - **Frontend media uploader or lightbox dead with a CDN** — set _Enfold → Performance → Disable Features → Self hosted videos and audio features_ to "Always load media features (= WP default behaviour)".
 
 ## Escalation
