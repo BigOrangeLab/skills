@@ -5,7 +5,7 @@ compatibility: "macOS. Local by WPEngine 6.x through 10.2 (socket path and sites
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
+    version: "1.2"
     written: "2026-12-01"
     written_against:
         local-by-wpengine: "10.2.0"
@@ -30,7 +30,7 @@ Do NOT use for production or staging databases. For Pantheon-hosted sites, use `
 - **Local must be running** with the target site started (green status in the Local UI)
 - **MySQL client** — `mysql` on `$PATH` (`brew install mysql-client` if missing; add `/opt/homebrew/opt/mysql-client/bin` to `$PATH`)
 
-Local 10.2 ships MySQL 8.0.35 and 8.4.0, plus MariaDB 10.4, 10.6, and 10.11, as per-site database engines. Check a site's engine under `services` in its `sites.json` entry. The socket path below was re-checked for MySQL 8.0 and 8.4 sites only.
+Local 10.2 ships MySQL 8.0.35 and 8.4.0, plus MariaDB 10.4, 10.6, and 10.11, as per-site database engines. Check a site's engine under `services` in its `sites.json` entry: the key is `mysql` or `mariadb`, and that key is also the socket's folder name (step 2).
 
 ## Procedure
 
@@ -53,8 +53,16 @@ grep -n "Acme\|acme" "$HOME/Library/Application Support/Local/sites.json"
 ### 2. Construct the socket path
 
 ```text
-~/Library/Application Support/Local/run/<SITE_ID>/mysql/mysqld.sock
+~/Library/Application Support/Local/run/<SITE_ID>/<DB_SERVICE>/mysqld.sock
 ```
+
+`<DB_SERVICE>` is `mysql` for MySQL sites and `mariadb` for MariaDB sites. Both engines name the socket `mysqld.sock`. Read the engine from `sites.json`:
+
+```bash
+python3 -c 'import json,os,sys; s=json.load(open(os.path.expanduser("~/Library/Application Support/Local/sites.json")))[sys.argv[1]]["services"]; print("mariadb" if "mariadb" in s else "mysql")' <SITE_ID>
+```
+
+The examples below use `mysql`. Substitute `mariadb` where it applies.
 
 Verify it exists before connecting:
 
@@ -122,14 +130,14 @@ wp --path="$HOME/Local Sites/<site-slug>/app/public" option get siteurl
 
 WP-CLI is often not on the shell path in non-interactive environments. Fall back to the socket approach above if `wp: command not found`.
 
-Local 10.2 also bundles an optional `localwp` CLI. When Local installs it, it lives in `~/Library/Application Support/Local/bin` and Local adds that folder to your shell profile. It runs WP-CLI with the site's own PHP and database:
+Local 10.2 also bundles an optional `localwp` CLI. Turn it on in **Local → Preferences… (⌘,) → Advanced → Install Local CLI**, then click **Apply**. Once installed, it lives in `~/Library/Application Support/Local/bin` and Local adds that folder to your shell profile. It runs WP-CLI with the site's own PHP and database:
 
 ```bash
 localwp cli <site> -- db query "SELECT NOW();"   # the -- separator is required
 localwp info <site>
 ```
 
-If `localwp` is not on `$PATH`, it hasn't been installed; use the socket approach.
+If `localwp` is not on `$PATH`, either the preference is off or the shell started before Local edited your profile. Open a new terminal, or use the socket approach. `localwp cli` needs the site running; `localwp start <site>` starts it.
 
 ## Verification
 
