@@ -5,10 +5,10 @@ compatibility: "Any platform with gh installed. Supports GitHub.com and GitHub E
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-07"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        gh: "2.92.0"
+        gh: "2.106.0"
 ---
 
 # GitHub CLI (`gh`)
@@ -55,6 +55,11 @@ For GitHub Enterprise Server, set `GH_HOST` before authenticating:
 ```bash
 GH_HOST=github.mycompany.com gh auth login
 ```
+
+Auth changes in recent gh versions:
+
+- gh 2.103+ can sign in with expiring, auto-refreshing tokens (`gh auth login --expiring`). Scripts should run `gh auth token` each time they need a token, not cache it. `GH_TOKEN` is never refreshed.
+- gh 2.106+ `gh auth logout` revokes the OAuth token on GitHub and clears HTTPS git credentials saved by its credential helper. Use `gh auth logout --no-revoke` for the old local-only logout. Before 2.106, logout only removed the local copy and the token stayed valid.
 
 ### 2. Run the appropriate command
 

@@ -6,7 +6,21 @@
 gh issue create
 gh issue create --title "Bug: login fails on mobile" --body "Steps to reproduce..."
 gh issue create --label "bug,priority:high" --assignee alice --milestone "v2.0"
+gh issue create --attach ./repro.png    # gh 2.99+: upload an image or video into the body
 ```
+
+### Issue types, sub-issues, and relationships (gh 2.94+)
+
+```bash
+gh issue create --type Bug
+gh issue edit 123 --type Bug
+gh issue create --parent 100           # create as a sub-issue of #100
+gh issue edit 100 --add-sub-issue 123
+gh issue create --blocked-by 200
+gh issue edit 123 --add-blocking 300
+```
+
+Issue types and sub-issues need GitHub.com or GHES 3.17+. Blocked-by and blocking relationships need GHES 3.19+.
 
 ## List issues
 
@@ -30,6 +44,7 @@ gh issue view 42 --web    # open in browser
 
 ```bash
 gh issue comment 42 --body "I can reproduce this on v1.3"
+gh issue comment 42 --attach ./repro.png    # gh 2.99+; also on gh issue edit
 ```
 
 ## Close / reopen

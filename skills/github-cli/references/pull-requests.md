@@ -12,7 +12,10 @@ Interactive by default — prompts for title, body, base branch, and reviewers. 
 gh pr create --title "Fix login bug" --body "Closes #42" --base main --reviewer alice,bob
 gh pr create --draft
 gh pr create --fill    # use commit messages as title/body
+gh pr create --attach ./before.png    # gh 2.99+: upload an image or video into the body
 ```
+
+`--attach` is repeatable and also works on `gh pr edit` and `gh pr comment`.
 
 ## List PRs
 
@@ -36,6 +39,7 @@ gh pr view 123 --web    # open in browser
 
 ```bash
 gh pr checkout 123
+gh pr checkout 123 --worktree ../pr-123    # gh 2.98+: check out into a new git worktree
 ```
 
 ## Review and comment
