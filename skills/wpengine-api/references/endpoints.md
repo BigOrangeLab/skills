@@ -46,9 +46,11 @@ the `install_id` used in paths (always a UUID).
 
 ## Cache
 
-| Method | Path                                 | Notes                                                                          |
-| ------ | ------------------------------------ | ------------------------------------------------------------------------------ |
-| POST   | `/installs/{install_id}/purge_cache` | `{"type": "object"\|"page"\|"cdn"\|"all"}` — rate-limited to 1/60s per install |
+| Method | Path                                      | Notes                                                                                                                                                                                                                                                                  |
+| ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/installs/{install_id}/purge_cache`      | `{"type": "object"\|"page"\|"cdn"\|"all"}` — rate-limited to 1/60s per install                                                                                                                                                                                         |
+| GET    | `/installs/{install_id}/cache_exclusions` | Paginated (`limit`, `offset`). Each rule has `type` (`query arg`, `url path`, `cookie`) and `value`                                                                                                                                                                    |
+| PUT    | `/installs/{install_id}/cache_exclusions` | `{"exclusions": [{"type": "url path", "value": "/foo"}]}`. Full replacement: rules left out are removed, `[]` clears them all. `value` is a regex (invalid → `400`). `cookie` rules are platform-managed and ignored on write. `409` while the install is transferable |
 
 ## Domains
 
@@ -70,6 +72,31 @@ the `install_id` used in paths (always a UUID).
 | GET      | `/installs/{install_id}/ssl_certificates`                    |                           |
 | GET/POST | `/installs/{install_id}/domains/{domain_id}/ssl_certificate` |                           |
 | POST     | `/installs/{install_id}/ssl_certificates/third_party`        | Upload a third-party cert |
+
+## SFTP users
+
+Not available on Autoscale accounts (returns `403`).
+
+| Method | Path                                           | Notes                                                                                                                                                       |
+| ------ | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/installs/{install_id}/sftp_users`            | `{"results": [{"name", "path"}]}`                                                                                                                           |
+| POST   | `/installs/{install_id}/sftp_users`            | `name`, `password` required; `path` optional. `name` gets the install-name prefix (`developer` → `install-developer`), 32 chars max in total. Returns `201` |
+| PUT    | `/installs/{install_id}/sftp_users/{username}` | `password` and `path` both required. Returns the updated user                                                                                               |
+| DELETE | `/installs/{install_id}/sftp_users/{username}` | Returns `204`                                                                                                                                               |
+
+Password rules: 8–64 characters, must not contain `wpengine` or the install
+name. The API never returns the password, so store it when you set it. `path`
+must not contain `..`.
+
+## Runtime secrets
+
+Autoscale accounts only.
+
+| Method | Path                                           | Notes                                                                                                |
+| ------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| GET    | `/installs/{install_id}/runtime_secrets`       | `{"secrets": [{"key", "name", "create_time", "update_time"}]}`. Values are not returned              |
+| PUT    | `/installs/{install_id}/runtime_secrets/{key}` | `{"value": "..."}`. Creates the secret, or updates it if the key exists. Returns the secret metadata |
+| DELETE | `/installs/{install_id}/runtime_secrets/{key}` | Returns `204`                                                                                        |
 
 ## SSH keys
 

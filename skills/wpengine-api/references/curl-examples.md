@@ -102,6 +102,27 @@ done
 
 Or just `{"type": "all"}` in one call instead of looping types.
 
+## Add a cache exclusion without losing the others
+
+`PUT .../cache_exclusions` replaces the whole list. Read the current list,
+append to it, and send it all back. `cookie` rules come back in the list and
+are ignored on write, so it is safe to send them back unchanged.
+
+```bash
+current="$(curl -s -u "$WPE_API_USER:$WPE_API_PASS" \
+  "$BASE/installs/$INSTALL_ID/cache_exclusions?limit=100")"
+
+echo "$current" \
+  | jq '{exclusions: (.results + [{"type": "url path", "value": "^/my-account/"}])}' \
+  | curl -s -u "$WPE_API_USER:$WPE_API_PASS" \
+      -X PUT "$BASE/installs/$INSTALL_ID/cache_exclusions" \
+      -H "Content-Type: application/json" \
+      --data-binary @-
+```
+
+Each `value` is a regular expression. If there are more than 100 rules, follow
+`next` to page through them before you write.
+
 ## List domains for an install
 
 ```bash
