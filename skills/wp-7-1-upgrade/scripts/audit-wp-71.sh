@@ -188,6 +188,16 @@ scan "Browser-side fetch of remote media (fails under cross-origin isolation)" M
 	"(fetch|XMLHttpRequest)\(.*(https?:)?//.*\.(jpe?g|png|gif|webp|avif|heic)" \
 	"breaking-changes.md #14 — POST the URL to the media endpoint and sideload server-side"
 
+scan "?rest_route= requests (7.1.5: not served under /wp-admin/)" MED \
+	"php js jsx ts tsx" \
+	"rest_route=" \
+	"breaking-changes.md #17 — build REST URLs with rest_url() / apiFetch instead of admin URLs with ?rest_route="
+
+scan "Array passed to WP_Query p / page_id (7.1.5: now queries for 0)" MED \
+	"php" \
+	"['\"](p|page_id)['\"][[:space:]]*=>[[:space:]]*(array|\[)" \
+	"breaking-changes.md #17 — use post__in for several IDs; this used to drop the condition and return all posts"
+
 # ---------------------------------------------------------------- LOW
 
 scan "Deprecated: __experimentalCloneSanitizedBlock / __experimentalSanitizeBlockAttributes" LOW \
@@ -224,6 +234,21 @@ scan "title attribute used as help text (a11y)" LOW \
 	"php" \
 	"<(button|a|span|input)[^>]*title=[\"']" \
 	"new-apis.md — consider wp_get_tooltip() / wp_get_toggletip()"
+
+scan "meta_query relation that is not a literal AND/OR (7.1.5: anything but OR becomes AND)" LOW \
+	"php" \
+	"['\"]relation['\"][[:space:]]*=>[[:space:]]*([\$]|['\"]([^AO'\"]|A[^N]|O[^R]))" \
+	"breaking-changes.md #17 — confirm the value is exactly 'OR' where OR is intended; WP_Meta_Query::sanitize_relation()"
+
+scan "XML-RPC pingback handling (7.1.5: one pingback per request)" LOW \
+	"php" \
+	"pingback\.ping|xmlrpc_methods" \
+	"breaking-changes.md #17 — XML-RPC now handles one pingback per request; re-test custom pingback handling"
+
+scan "Interactivity bindings on <object> (7.1.4: restricted)" LOW \
+	"php html" \
+	"<object[^>]*data-wp-bind" \
+	"breaking-changes.md #17 — move the binding to a wrapper or another element"
 
 # ---------------------------------------------------------------- ADOPT
 
