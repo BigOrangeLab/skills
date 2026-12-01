@@ -24,5 +24,5 @@ content-pull https://example.com
 
 ## Requirements
 
-- Node.js 18 or later (`node --version` to check)
+- Node.js 18 or later to run (`node --version` to check). Use a maintained LTS (22 or 24): Node.js 18 and 20 are end-of-life. Working on the repo itself (`npm install` for ESLint) needs Node.js 20.19+ or 22.13+.
 - Network access to the target WordPress site's REST API

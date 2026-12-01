@@ -16,7 +16,7 @@ jobs:
     deploy:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Deploy to WP Engine
               uses: wpengine/github-action-wpe-site-deploy@v3

@@ -19,7 +19,7 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
               with:
                   ref: ${{ vars.BASE_BRANCH || 'trunk' }}
                   fetch-depth: 0
@@ -27,7 +27,7 @@ jobs:
             # ── SSH setup (shares secrets with deploy + drift-detection workflows) ──
 
             - name: Set up SSH agent
-              uses: webfactory/ssh-agent@v0.9
+              uses: webfactory/ssh-agent@v0.10.0
               with:
                   ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
 

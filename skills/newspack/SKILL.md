@@ -1,26 +1,26 @@
 ---
 name: newspack
 description: "Use when building, configuring, or maintaining a Newspack-powered WordPress news site. Covers onboarding, theme setup, publishing, revenue (advertising, reader revenue, sponsored content), engagement (campaigns, newsletters, content gating, audience management), analytics, optimization, and plugin management."
-compatibility: "Newspack-managed WordPress sites on WordPress.com infrastructure. Requires Newspack plugin suite, Jetpack Complete, and WooCommerce for reader revenue features. Some features require coordination with a Newspack Technical Account Manager (TAM)."
+compatibility: "Newspack-managed WordPress sites on WordPress.com infrastructure. Requires Newspack plugin suite, Jetpack Complete, and WooCommerce for reader revenue features. Some features require coordination with a Newspack Technical Account Manager (TAM). Core plugins and themes ship from the Automattic/newspack-workspace monorepo since August 2026 and require PHP 8.1+; older per-plugin builds (plugin 6.42.x and earlier) are covered where behavior differs."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
-    written: "2026-08-12"
+    version: "1.2"
+    written: "2026-12-01"
     written_against:
-        newspack-plugin: "v6.42.1"
-        newspack-blocks: "v4.26.3"
-        newspack-ads: "v3.11.2"
-        newspack-campaigns: "v3.12.0"
-        newspack-newsletters: "v3.33.4"
-        newspack-sponsors: "v2.2.0"
-        newspack-listings: "v3.6.1"
-        newspack-theme: "v2.22.2"
-        newspack-block-theme: "v1.28.1"
-        wordpress: "7.0.4"
-        woocommerce: "10.8.1"
-        jetpack: "15.8"
-    docs_fetched: "2026-06-03"
+        newspack-plugin: "v6.59.1"
+        newspack-blocks: "v4.36.14"
+        newspack-ads: "v3.15.9"
+        newspack-campaigns: "v3.21.1"
+        newspack-newsletters: "v3.45.0"
+        newspack-sponsors: "v2.2.4"
+        newspack-listings: "v3.7.14"
+        newspack-theme: "v2.28.5"
+        newspack-block-theme: "v1.33.3"
+        wordpress: "7.1.5"
+        woocommerce: "11.3.1"
+        jetpack: "16.4"
+    docs_fetched: "2026-12-01"
 ---
 
 # Newspack Platform
@@ -43,7 +43,7 @@ Do NOT use this skill for generic WordPress or WooCommerce tasks unrelated to th
 ## Inputs required
 
 - **Newspack dashboard access** — `Dashboard > Newspack` in the WordPress admin. Most configuration flows through the Newspack Wizards.
-- **Technical Account Manager (TAM) contact** — required for domain transfer coordination, WooCommerce Memberships setup, content gating strategy, data migration, and RAS enablement.
+- **Technical Account Manager (TAM) contact** — required for domain transfer coordination, content gating strategy (Access Control rollout or legacy WooCommerce Memberships setup), data migration, and RAS enablement.
 - **Hosting tier** — whether the site is on a paid Newspack plan (affects availability of WooCommerce Name Your Price and WooCommerce Subscriptions premium plugins).
 - **Ad server choice** — Google Ad Manager or Broadstreet (must be determined before activating the Newspack Ads plugin).
 - **Payment gateway** — Stripe (primary, not available in all countries) or an alternative WooCommerce-compatible gateway.
@@ -58,23 +58,41 @@ Newspack is a WordPress-based publishing platform developed by Automattic for ne
 
 ### Core plugin suite
 
-| Plugin                      | Repo                                                                             | Purpose                                                                                                                                                                        |
-| --------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Newspack Plugin**         | [newspack-plugin](https://github.com/Automattic/newspack-plugin)                 | Central installer and unified configuration wizard dashboard                                                                                                                   |
-| **Newspack Ads**            | [newspack-ads](https://github.com/Automattic/newspack-ads)                       | Connects to Google Ad Manager or Broadstreet for display advertising                                                                                                           |
-| **Newspack Blocks**         | [newspack-blocks](https://github.com/Automattic/newspack-blocks)                 | Custom Gutenberg blocks: Content Loop, Post Carousel, Donate, Checkout Button, Ad, Newsletter Subscription Form, Author Profile, Reader Registration, YouTube Playlist, Iframe |
-| **Newspack Campaigns**      | [newspack-popups](https://github.com/Automattic/newspack-popups)                 | Overlay, inline, and above-header prompt/CTA management (formerly Newspack Popups)                                                                                             |
-| **Newspack Listings**       | [newspack-listings](https://github.com/Automattic/newspack-listings)             | Directory pages for Events, Generic, Marketplace, and Places content types                                                                                                     |
-| **Newspack Media Partners** | [newspack-media-partners](https://github.com/Automattic/newspack-media-partners) | Partner logo display on collaborative posts                                                                                                                                    |
-| **Newspack Newsletters**    | [newspack-newsletters](https://github.com/Automattic/newspack-newsletters)       | Block-based email composition and send via ESP integrations                                                                                                                    |
-| **Newspack Sponsors**       | [newspack-sponsors](https://github.com/Automattic/newspack-sponsors)             | Sponsored and underwritten content management with visual attribution                                                                                                          |
-| **Newspack Supporters**     | [newspack-supporters](https://github.com/Automattic/newspack-supporters)         | Managing and displaying site supporters                                                                                                                                        |
+| Plugin                      | Repo                                                                                                            | Purpose                                                                                                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Newspack Plugin**         | [newspack-plugin](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-plugin)           | Central installer and unified configuration wizard dashboard                                                                                                                   |
+| **Newspack Ads**            | [newspack-ads](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-ads)                 | Connects to Google Ad Manager or Broadstreet for display advertising                                                                                                           |
+| **Newspack Blocks**         | [newspack-blocks](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-blocks)           | Custom Gutenberg blocks: Content Loop, Post Carousel, Donate, Checkout Button, Ad, Newsletter Subscription Form, Author Profile, Reader Registration, YouTube Playlist, Iframe |
+| **Newspack Campaigns**      | [newspack-popups](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-popups)           | Overlay, inline, and above-header prompt/CTA management (formerly Newspack Popups)                                                                                             |
+| **Newspack Listings**       | [newspack-listings](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-listings)       | Directory pages for Events, Generic, Marketplace, and Places content types                                                                                                     |
+| **Newspack Media Partners** | [newspack-media-partners](https://github.com/Automattic/newspack-media-partners) (archived)                     | Partner logo display on collaborative posts                                                                                                                                    |
+| **Newspack Newsletters**    | [newspack-newsletters](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-newsletters) | Block-based email composition and send via ESP integrations                                                                                                                    |
+| **Newspack Sponsors**       | [newspack-sponsors](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-sponsors)       | Sponsored and underwritten content management with visual attribution                                                                                                          |
+| **Newspack Supporters**     | [newspack-supporters](https://github.com/Automattic/newspack-supporters) (separate repo)                        | Managing and displaying site supporters                                                                                                                                        |
 
-All first-party repos: [github.com/automattic/?q=newspack](https://github.com/automattic/?q=newspack)
+The monorepo also ships **Newspack Network**, **Newspack Multibranded Site**, **Newspack Story Budget**, **Republication Tracker Tool**, and **Super Cool Ad Inserter**.
+
+#### Where the code lives
+
+Since August 2026 the core plugins and both theme sets are developed in one monorepo: [Automattic/newspack-workspace](https://github.com/Automattic/newspack-workspace) (`plugins/` and `themes/`). The old per-plugin repos (`Automattic/newspack-plugin`, `newspack-ads`, `newspack-blocks`, `newspack-popups`, `newspack-newsletters`, `newspack-sponsors`, `newspack-listings`, `newspack-block-theme`) are archived and get no updates. Releases are tagged per package, for example `newspack@6.59.1` or `newspack-blocks@4.36.14`.
+
+- **Downloads** — stable zips are at the [Newspack Download Center](https://newspack.com/download-center). Newspack Newsletters, Republication Tracker Tool, and Super Cool Ad Inserter come from the WordPress.org plugin directory. Other packages (for example Newspack Listings and the Newspack Block Theme) and older versions are release assets on the [monorepo releases page](https://github.com/Automattic/newspack-workspace/releases). The Download Center can lag a few releases behind the monorepo.
+- **PHP** — current monorepo builds declare `Requires PHP: 8.1`. Check the server's PHP version before upgrading from a pre-monorepo build.
+- **Newspack-hosted sites** — Newspack manages updates. This only matters for self-hosted or manually updated sites.
+- **Issues and pull requests** — open them on the monorepo.
+
+**Sites on the archived final builds.** The last plugin build from the old repo, v6.42.5, is named "Newspack (final version, please migrate)" and shows an admin notice saying the copy is outdated. v6.42.4 used the name "Newspack (WRONG VERSION)". Other archived repos (for example `newspack-blocks` 4.26.6, `newspack-popups` 3.12.2, `newspack-block-theme` 1.28.3) also stopped at final builds. To move off them:
+
+1. Take a backup.
+2. Download each current plugin and theme zip from the Download Center (or the matching monorepo release asset).
+3. Replace the old copy with the new zip. Plugin and theme folder slugs are unchanged (for example `newspack-plugin`, `newspack-theme`).
+4. Confirm the plugin name no longer reads "final version" or "WRONG VERSION" and the notice is gone.
+
+Source: [Newspack plugins and themes have a new home](https://newspack.com/newspack-plugins-and-themes-have-a-new-home/).
 
 ### Theme suite
 
-One parent theme plus five named child themes ([newspack-theme](https://github.com/Automattic/newspack-theme)):
+One parent theme plus five named child themes ([newspack-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-theme)):
 
 | Theme                  | Distinguishing characteristics                                                                 |
 | ---------------------- | ---------------------------------------------------------------------------------------------- |
@@ -92,10 +110,10 @@ Newspack Sponsors requires a Newspack theme to display sponsor attribution. It w
 ### Infrastructure dependencies
 
 - **Jetpack Complete** — required for backups, CDN, SSO, and 2FA enforcement. Also enables social sharing (Publicize), enhanced search, and map blocks for Listings.
-- **WooCommerce** — required for reader revenue (donations and subscriptions) and Self-Serve Listings.
+- **WooCommerce** — required for reader revenue (donations and subscriptions) and Self-Serve Listings. WooCommerce 11.6 will require PHP 8.1+, the same floor as current Newspack builds.
 - **WooCommerce Name Your Price** — flexible donation amounts. Premium plugin; paid Newspack plans only.
 - **WooCommerce Subscriptions** — recurring monthly/annual payments. Premium plugin; paid Newspack plans only.
-- **WooCommerce Memberships** — content gating (registration walls, paywalls). Must be configured by the Newspack support team, not self-service.
+- **WooCommerce Memberships** — legacy content gating (registration walls, paywalls) for sites not yet on Access Control. Must be configured by the Newspack support team, not self-service. Newspack's native Access Control gating does not need it.
 
 ---
 
@@ -103,7 +121,7 @@ Newspack Sponsors requires a Newspack theme to display sponsor attribution. It w
 
 ### Onboarding and prelaunch
 
-_Docs: [help.newspack.com/onboarding/](https://help.newspack.com/onboarding/) · [help.newspack.com/onboarding/prelaunch-tasks/](https://help.newspack.com/onboarding/prelaunch-tasks/)_
+_Docs: [help.newspack.com/onboarding/pre-launch/](https://help.newspack.com/onboarding/pre-launch/) · [help.newspack.com/onboarding/pre-launch/prepping-data-to-move-to-newspack/](https://help.newspack.com/onboarding/pre-launch/prepping-data-to-move-to-newspack/)_
 
 Full onboarding is a collaborative process with a Newspack Technical Account Manager. The sequence is:
 
@@ -150,7 +168,7 @@ Allow 48–72 hours after GA4 custom dimension setup before data populates (see 
 
 ### Theme setup and appearance
 
-_Docs: [help.newspack.com/publishing-appearance/themes/](https://help.newspack.com/publishing-appearance/themes/) · [help.newspack.com/plugins-themes/newspack-themes/](https://help.newspack.com/plugins-themes/newspack-themes/)_
+_Docs: [help.newspack.com/publishing-and-appearance/themes/](https://help.newspack.com/publishing-and-appearance/themes/) · [help.newspack.com/publishing-and-appearance/themes/](https://help.newspack.com/publishing-and-appearance/themes/)_
 
 #### Selecting a theme
 
@@ -174,13 +192,13 @@ All shared customization options are accessed through the WordPress Customizer (
 
 #### Newspack Block Theme
 
-The Block Theme uses FSE with block-based templates and the Site Editor (`Appearance > Editor`), not the Customizer. It ships 11 style variations, 13 templates, 12 template parts, and a pattern library organized into 6 categories. Customization is done via `theme.json` and style variation JSON files (in a child block theme's `styles/` directory) rather than PHP or the Customizer. See [references/publishing-appearance.md](references/publishing-appearance.md) for the full template inventory, theme.json defaults, and child theme structure. Repo: [github.com/Automattic/newspack-block-theme](https://github.com/Automattic/newspack-block-theme).
+The Block Theme uses FSE with block-based templates and the Site Editor (`Appearance > Editor`), not the Customizer. As of 1.33 it ships 11 style variations, 13 templates (11 files plus `single/` and `page/` subfolders), 8 template parts, and a pattern library organized into 6 categories. Versions 1.28 and earlier had 12 parts: 1.29 replaced the search parts with the Overlay Search block, and 1.33 replaced the comments parts with the Comments Panel block. Customization is done via `theme.json` and style variation JSON files (in a child block theme's `styles/` directory) rather than PHP or the Customizer. See [references/publishing-appearance.md](references/publishing-appearance.md) for the full template inventory, theme.json defaults, and child theme structure. Repo: [newspack-workspace/themes/newspack-block-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-block-theme).
 
 ---
 
 ### Publishing and content
 
-_Docs: [help.newspack.com/publishing-appearance/blocks/](https://help.newspack.com/publishing-appearance/blocks/) · [help.newspack.com/publishing-appearance/homepage-management/](https://help.newspack.com/publishing-appearance/homepage-management/) · [help.newspack.com/publishing-appearance/guest-contributors/](https://help.newspack.com/publishing-appearance/guest-contributors/)_
+_Docs: [help.newspack.com/publishing-and-appearance/blocks/](https://help.newspack.com/publishing-and-appearance/blocks/) · [help.newspack.com/publishing-and-appearance/blocks/homepage-posts/](https://help.newspack.com/publishing-and-appearance/blocks/homepage-posts/) · [help.newspack.com/publishing-and-appearance/guest-contributors/](https://help.newspack.com/publishing-and-appearance/guest-contributors/)_
 
 #### Content Loop block (homepage and listings)
 
@@ -219,7 +237,7 @@ See [references/publishing-appearance.md](references/publishing-appearance.md#5-
 
 ### Revenue: advertising
 
-_Docs: [help.newspack.com/revenue/advertising/](https://help.newspack.com/revenue/advertising/) · [help.newspack.com/revenue/sponsored-content/](https://help.newspack.com/revenue/sponsored-content/)_
+_Docs: [help.newspack.com/revenue/advertising/](https://help.newspack.com/revenue/advertising/) · [help.newspack.com/revenue/advertising/newspack-sponsors/](https://help.newspack.com/revenue/advertising/newspack-sponsors/)_
 
 #### Activation
 
@@ -327,6 +345,9 @@ Prompts can be targeted or suppressed based on:
 - Subscription status, donation history, article consumption volume
 - Reader segmentation (top/mid/lower funnel)
 - Frequency controls
+- Content gate access (plugin 6.56+, Access Control sites)
+
+Newer campaign options in the monorepo builds: **Contextual Prompts** for AI-assisted, story-specific donation asks (Campaigns 3.17), and a manual-only trigger for overlay prompts (Campaigns 3.21). Confirm they appear in the site's UI before you plan around them.
 
 #### Reader Activation Defaults
 
@@ -351,7 +372,7 @@ Publishers not collecting donations must immediately disable donation prompts in
 
 ### Engagement: newsletters
 
-_Docs: [help.newspack.com/engagement/newsletters/](https://help.newspack.com/engagement/newsletters/)_
+_Docs: [help.newspack.com/engagement/newspack-newsletters/](https://help.newspack.com/engagement/newspack-newsletters/)_
 
 Newspack Newsletters provides block-based email composition and sending from within WordPress.
 
@@ -399,11 +420,16 @@ All outbound newsletter links automatically receive `utm_campaign`, `utm_source`
 
 ### Engagement: content gating
 
-_Docs: [help.newspack.com/engagement/content-gating/](https://help.newspack.com/engagement/content-gating/) · [references/engagement.md](references/engagement.md#content-gating)_
+_Docs: [help.newspack.com/engagement/reader-activation-system/content-gating/](https://help.newspack.com/engagement/reader-activation-system/content-gating/) · [references/engagement.md](references/engagement.md#content-gating)_
 
-Content gating is built on RAS and requires WooCommerce Memberships and Subscriptions. **Contact the Newspack TAM via Slack (`#newspack-help`) before configuring content gating** to align business model with technical options. WooCommerce Memberships must be configured by the support team — it is not a self-service initial configuration.
+**Contact the Newspack TAM via Slack (`#newspack-help`) before configuring content gating** to align business model with technical options.
 
-#### Five block pattern configurations
+Newspack runs two gating systems. Find out which one the site uses first.
+
+- **Access Control (current)** — native gating in the Newspack plugin, at `Newspack > Audience > Access Control`. It replaces WooCommerce Memberships. Each gate has content rules (posts, categories, tags) and access rules (Registered Access with optional metering, and/or Paid Access by subscription, one-time purchase, email domain, reader data, or institutional access). It also covers gate priority, per-post exemptions, RSS restrictions, group subscriptions, and institutional IP/email-domain access. Newspack enables it one site at a time; if the screen is missing, ask in `#newspack-help`. See [references/engagement.md](references/engagement.md#access-control-current).
+- **WooCommerce Memberships (legacy)** — sites that set up gating before Access Control may still use it. It requires WooCommerce Memberships and Subscriptions, and the support team must configure it. The rest of this section describes that setup.
+
+#### Five block pattern configurations (WooCommerce Memberships)
 
 | Pattern                        | When to use                                 |
 | ------------------------------ | ------------------------------------------- |
@@ -445,7 +471,7 @@ JavaScript: anonymous metering fires a `metering_restricted` RAS activity event 
 
 ### Engagement: audience management (Reader Activation System)
 
-_Docs: [help.newspack.com/engagement/audience-management/](https://help.newspack.com/engagement/audience-management/)_
+_Docs: [help.newspack.com/engagement/reader-activation-system/](https://help.newspack.com/engagement/reader-activation-system/)_
 
 The Reader Activation System (RAS) is the full audience engagement stack. It introduces frictionless authentication — readers provide only an email address to register; passwords are required only for account management. Authentication methods: email + password, one-time password code, or magic link.
 
@@ -484,7 +510,7 @@ The Reader Activation System (RAS) is the full audience engagement stack. It int
 
 ### Analytics setup
 
-_Docs: [help.newspack.com/analytics/](https://help.newspack.com/analytics/) · [help.newspack.com/analytics/getting-started/](https://help.newspack.com/analytics/getting-started/)_
+_Docs: [help.newspack.com/analytics/](https://help.newspack.com/analytics/) · [help.newspack.com/analytics/ga-api-custom-dimensions/](https://help.newspack.com/analytics/ga-api-custom-dimensions/)_
 
 Newspack analytics require GA4 connected via Google Site Kit. Other GA connection methods are not supported.
 
@@ -541,7 +567,7 @@ Use GA4 Explorations to answer specific questions:
 
 ### Optimization and performance
 
-_Docs: [help.newspack.com/optimization/](https://help.newspack.com/optimization/) · [help.newspack.com/optimization/core-web-vitals/](https://help.newspack.com/optimization/core-web-vitals/)_
+_Docs: [help.newspack.com/optimization/](https://help.newspack.com/optimization/) · [help.newspack.com/optimization/understanding-core-web-vitals/](https://help.newspack.com/optimization/understanding-core-web-vitals/)_
 
 #### Core Web Vitals testing
 
@@ -625,7 +651,7 @@ Yoast Premium users: use `Yoast SEO > Settings > Advanced > Crawl optimization` 
 
 ### Plugin management
 
-_Docs: [help.newspack.com/plugins-themes/newspack-plugins/](https://help.newspack.com/plugins-themes/newspack-plugins/) · [help.newspack.com/plugins-themes/third-party-services-integrations/](https://help.newspack.com/plugins-themes/third-party-services-integrations/)_
+_Docs: [help.newspack.com/plugins-and-themes/](https://help.newspack.com/plugins-and-themes/) · [help.newspack.com/plugins-and-themes/third-party-services-integrations/](https://help.newspack.com/plugins-and-themes/third-party-services-integrations/)_
 
 Before installing any third-party plugin:
 
@@ -711,7 +737,9 @@ After completing any major configuration area, verify:
 - **Sponsor attribution not displaying** — Newspack Sponsors requires a Newspack theme. If the active theme is not a Newspack theme, attribution will not render regardless of configuration.
 - **Stripe not available** — Stripe is not supported in all countries. Use an alternative WooCommerce payment gateway and document the substitution for the TAM.
 - **WooCommerce Name Your Price or Subscriptions missing** — these are premium plugins included only for paid Newspack customers. Free-tier sites cannot use flexible amounts or recurring subscriptions.
-- **Content gating not working** — WooCommerce Memberships must be configured by the Newspack support team before content gating can be used. Self-service initial setup is not supported.
+- **Content gating not working** — first confirm which system the site uses. On Access Control, check the post's Access Control Settings panel and Gate Priority to see which gate decides access. On legacy WooCommerce Memberships, the Newspack support team must configure Memberships before gating works; self-service initial setup is not supported.
+- **"Newspack (final version, please migrate)" or "Newspack (WRONG VERSION)" in the plugin list** — the site runs a final build from an archived per-plugin repo and gets no more updates. Replace it with the current zip from the Download Center (see "Where the code lives").
+- **Plugin fails to activate after upgrading from a pre-monorepo build** — current monorepo builds require PHP 8.1. Check the server's PHP version.
 - **Anonymous metering bypass** — readers in incognito/private browsing mode will bypass anonymous metering limits. This is a design constraint of browser local storage tracking; it cannot be remedied without requiring registration.
 - **GA4 custom dimensions empty** — custom dimensions must be created in GA4 after the 24–72 hour wait for events to populate the parameter dropdown. Creating dimensions too early means no parameters will appear to select. Also confirm the Measurement Protocol API secret and Measurement ID are correctly entered in `Newspack > Settings > Connections`.
 - **GA4 custom event parameters invisible in reports** — parameters are collected but not visible until a matching custom dimension is created for each parameter. Collection and visibility are independent steps.
@@ -730,7 +758,7 @@ After completing any major configuration area, verify:
 Escalate to the Newspack Technical Account Manager (TAM) via Slack (`#newspack-help`) when:
 
 - Initiating domain transfer — the TAM must coordinate timing with the migration.
-- Setting up content gating — WooCommerce Memberships cannot be self-configured and strategy alignment is required.
+- Setting up content gating — strategy alignment is required. Ask whether the site is on Access Control yet; legacy WooCommerce Memberships cannot be self-configured.
 - Enabling RAS — the TAM should review business model fit before activation.
 - Migrating Co-Authors Plus Guest Authors to Guest Contributors — must be executed by the Newspack support team.
 - The site is in a country where Stripe is not available and an alternative payment gateway is needed.
@@ -738,4 +766,4 @@ Escalate to the Newspack Technical Account Manager (TAM) via Slack (`#newspack-h
 - Drift detection (via `wp-github-deploy`) reveals unexpected files on production.
 - A plugin or theme is not on the approved list and the weekly review result is needed urgently.
 - Any situation where WooCommerce Subscriptions, Memberships, or Name Your Price behavior is unexpected — these premium plugins require Newspack support involvement.
-- Data Dashboard access or onboarding is needed — signup is at `newspack.com/analytics-bundle/`.
+- Data Dashboard access or onboarding is needed — signup is through the form on [help.newspack.com/analytics/newspack-data-dashboard/](https://help.newspack.com/analytics/newspack-data-dashboard/).

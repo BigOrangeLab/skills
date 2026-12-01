@@ -5,13 +5,13 @@ compatibility: "Existing WordPress plugins, themes, mu-plugins, or site repos. R
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.4"
-    written: "2026-10-22"
+    version: "1.5"
+    written: "2026-12-01"
     written_against:
         wordpress: "7.0.4"
-        phpcs: "3.7.2"
+        phpcs: "3.13.6"
         wpcs: "3.4.1"
-        wordpress-scripts: "37.0.0"
+        wordpress-scripts: "37.2.0"
 ---
 
 # WordPress Client Repo Setup
@@ -50,15 +50,15 @@ Use this skill when an existing WordPress plugin, theme, mu-plugin, or site repo
     - Do not add NPM to a PHP-only repo unless the task explicitly needs it.
 
 4. For PHP, prefer a minimal WordPress-oriented toolchain.
-    - Add `squizlabs/php_codesniffer`.
-    - Add `wp-coding-standards/wpcs`.
+    - Add `squizlabs/php_codesniffer` `^3.13.6` (not 4.x; WPCS 3.4.1 does not support it yet).
+    - Add `wp-coding-standards/wpcs` `^3.4.1`.
     - Add `dealerdirect/phpcodesniffer-composer-installer`.
-    - Add `phpcompatibility/phpcompatibility-wp` when target hosting constraints or support promises justify it.
+    - Add `phpcompatibility/phpcompatibility-wp` `^2.1` (not the 3.0 alpha) when target hosting constraints or support promises justify it.
     - Add `phpcs.xml.dist` if the repo does not already define a ruleset.
     - See [references/toolchain.md](references/toolchain.md) for the canonical `phpcs.xml.dist` template and `composer.json` script conventions.
 
 5. For JS, JSX, CSS, and SCSS, prefer WordPress-native tooling.
-    - Check the repo's Node.js version first. `@wordpress/scripts` 36+ requires Node `^22.22.2 || ^24.15.0 || >=26`; if the repo cannot meet that, pin the newest major it does support instead of bumping Node.
+    - Check the repo's Node.js version first. `@wordpress/scripts` 36+ requires Node `^22.22.2 || ^24.15.0 || >=26`, and the current `@wordpress/stylelint-config`, `@wordpress/prettier-config`, and `@wordpress/eslint-plugin` require Node `>=22.13.0`. On older Node (Node 20 is end of life), recommend upgrading to a supported LTS. Pin `@wordpress/scripts@^35` and older companion majors only as a stopgap the user agrees to.
     - Add `@wordpress/scripts` for linting and formatting when it fits the project.
     - Add `@wordpress/stylelint-config` when style linting is needed, and commit a project `.stylelintrc.json` so `lint-style` does not resolve a config from a parent directory or `~/.config/stylelint`.
     - Use scripts such as `lint:js`, `lint:css`, `format`, and `format:check` only if they fit the repo's conventions. `wp-scripts format --check` does **not** check: it rewrites files and exits 0. Build `format:check` on `prettier --check` as shown in the reference.
@@ -91,7 +91,7 @@ Use this skill when an existing WordPress plugin, theme, mu-plugin, or site repo
 - Running `pnpm-first` on a repo that has not opted into pnpm via `packageManager`, `engines`, or `.npmrc`
 - Raising the PHPStan level until the build fails on existing code, instead of starting low or recording a baseline
 - Using `wp-scripts format --check` as a CI check; it rewrites files and always passes
-- Installing a `@wordpress/scripts` major the repo's Node.js cannot run, or bumping `@wordpress/scripts` past 35.x without warning that the Prettier upgrade reformats existing code
+- Installing a `@wordpress/scripts` or companion `@wordpress/*` major the repo's Node.js cannot run, or bumping `@wordpress/scripts` past 35.x without warning that the Prettier upgrade reformats existing code
 
 ## Escalation
 
@@ -100,7 +100,7 @@ Ask for user input when:
 - The repo already has a strongly opinionated standards stack and the desired outcome is unclear.
 - Tooling changes would create massive style churn.
 - The PHP support matrix or package-manager choice is ambiguous.
-- The repo's Node.js version is below what current `@wordpress/scripts` requires and nobody has decided whether to pin an older major or upgrade Node.
+- The repo's Node.js version is below what current `@wordpress/scripts` requires and nobody has decided whether to upgrade Node (preferred) or pin older majors as a stopgap.
 - Repo signals point at more than one stack profile, or the requested profile conflicts with what the repo already uses.
 - CI expectations require a stricter or broader toolchain than the local repo currently implies.
 

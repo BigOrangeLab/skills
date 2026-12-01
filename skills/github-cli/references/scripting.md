@@ -65,14 +65,18 @@ gh api graphql --field query='
 
 ## Environment variables
 
-| Variable                    | Purpose                                                 |
-| --------------------------- | ------------------------------------------------------- |
-| `GH_TOKEN` / `GITHUB_TOKEN` | Token for authentication (overrides stored credentials) |
-| `GH_HOST`                   | GitHub hostname (for Enterprise Server)                 |
-| `GH_ENTERPRISE_TOKEN`       | Token for the Enterprise Server host                    |
-| `GH_REPO`                   | Override the inferred `owner/repo`                      |
-| `GH_PAGER`                  | Pager for output (set to `cat` to disable paging)       |
-| `NO_COLOR`                  | Disable color output                                    |
+| Variable                    | Purpose                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| `GH_TOKEN` / `GITHUB_TOKEN` | Token for authentication (overrides stored credentials). Never refreshed by gh |
+| `GH_HOST`                   | GitHub hostname (for Enterprise Server)                                        |
+| `GH_ENTERPRISE_TOKEN`       | Token for the Enterprise Server host                                           |
+| `GH_REPO`                   | Override the inferred `owner/repo`                                             |
+| `GH_PAGER`                  | Pager for output (set to `cat` to disable paging)                              |
+| `NO_COLOR`                  | Disable color output                                                           |
+
+### Getting a token in scripts
+
+Since gh 2.103, `gh auth login --expiring` (or `gh config set expiring_credentials enabled`) stores a short-lived OAuth token that gh refreshes on its own. A token saved from `gh auth token` will expire. Call `gh auth token` each time a script needs one instead of caching it. Tokens set through `GH_TOKEN` or `GITHUB_TOKEN` are used as given and never refreshed.
 
 ## Aliases
 

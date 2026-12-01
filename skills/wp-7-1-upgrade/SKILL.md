@@ -1,16 +1,16 @@
 ---
 name: wp-7-1-upgrade
 description: "Use when auditing or updating a WordPress plugin, theme, or site codebase for WordPress 7.1 compatibility — the always-iframed post editor, removed @wordpress/components APIs, changed list-table markup, jQuery UI 1.14.2, and changed filter defaults — or when adopting 7.1's new APIs (SVG icons, tooltips, Abilities API filters, responsive and pseudo style states, new block supports)."
-compatibility: "WordPress 7.1 (released August 2026), Gutenberg 23.6. Targets plugins, themes, block themes, mu-plugins, and full site repos. Requires filesystem access to PHP, JS, CSS, and block.json/theme.json source. Guidance for 7.0 and earlier is retained where behavior differs by version."
+compatibility: "WordPress 7.1 (released August 2026) through 7.1.5, Gutenberg 23.6 (`@wordpress/components` 37.0.0). Targets plugins, themes, block themes, mu-plugins, and full site repos. Requires filesystem access to PHP, JS, CSS, and block.json/theme.json source. Guidance for 7.0 and earlier is retained where behavior differs by version."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-08-12"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        wordpress: "7.1"
+        wordpress: "7.1.5"
         gutenberg: "23.6"
-        wp-components: "33.1.0"
+        wp-components: "37.0.0"
         jquery-ui: "1.14.2"
 ---
 
@@ -70,6 +70,8 @@ Work in this order. Steps 1–3 are compatibility (things that break); steps 4�
 
     Same reference: [references/breaking-changes.md](references/breaking-changes.md).
 
+    Also check the 7.1.4 and 7.1.5 security releases, which changed `?rest_route=` handling, `WP_Meta_Query` relations, array `p` / `page_id` queries, and REST author checks ([breaking-changes.md §17](references/breaking-changes.md#17-71x-security-releases-that-change-behavior)). Target 7.1.5, the current 7.1 release.
+
 4. **Verify the things a grep cannot reach.** Load the editor on 7.1 and check, in this order: the block canvas renders and blocks are selectable; custom inspector controls appear and persist values; admin bar nodes appear correctly in the Site Editor (the toolbar is now persistent there); list table row actions and bulk selection still work; media uploads complete.
 
 5. **Adopt new APIs only where they replace something the repo already hand-rolls.** 7.1 adds real surface area, and the highest-value adoptions are the ones that delete custom code:
@@ -117,3 +119,4 @@ Ask for user input when:
 - Restoring the pre-7.1 Navigation font-size or preset specificity behavior is possible but perpetuates a known upstream bug; confirm before adding the compatibility shim.
 - Cross-origin isolation conflicts with an existing ad, analytics, or page-builder integration on editor screens, and disabling client-side media processing site-wide is the tradeoff.
 - The upgrade path starts before 7.0, in which case earlier field guides need to be worked through first.
+- The site is going on to 7.2. This skill covers the 7.0 → 7.1 leg; use `wp-7-2-upgrade` for 7.1 → 7.2.

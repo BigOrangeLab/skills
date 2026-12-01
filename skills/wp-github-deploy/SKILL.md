@@ -5,12 +5,12 @@ compatibility: "WordPress sites with a GitHub repo. SSH/API access required for 
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-29"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        gh: "2.92.0"
-        actions/checkout: "v4"
-        webfactory/ssh-agent: "v0.9"
+        gh: "2.106.0"
+        actions/checkout: "v7"
+        webfactory/ssh-agent: "v0.10"
 ---
 
 # WordPress GitHub Deployment Setup
@@ -64,6 +64,13 @@ Open the reference for the detected host, copy the workflow YAML into `.github/w
 | Generic SSH | [references/host-generic-ssh.md](references/host-generic-ssh.md) |
 
 Each reference includes the full workflow YAML, required secrets/variables table, and host-specific notes. To add a new host, create `references/host-<name>.md` following the same structure and add a row to this table.
+
+**Action versions.** The templates use `actions/checkout@v7` and `webfactory/ssh-agent@v0.10.0`. When updating an older workflow:
+
+- `actions/checkout` v5+ and `webfactory/ssh-agent` v0.10.0 run on Node 24. Self-hosted runners need Actions Runner v2.327.1 or later.
+- `actions/checkout` v6+ stores persisted credentials in a file under `$RUNNER_TEMP`, not in `.git/config`. Steps that read the token from `.git/config` stop working.
+- `actions/checkout` v7 refuses to check out fork PR code under `pull_request_target` or `workflow_run` unless `allow-unsafe-pr-checkout: true` is set. These templates use `push`, `workflow_dispatch`, and `pull_request`, so v7 is a drop-in upgrade. Do not add that input to a deploy workflow.
+- `webfactory/ssh-agent` has no `v0.9` or `v0.10` short tag. Pin the full version.
 
 Commit to a feature branch or directly to the default branch — **do not push until secrets are configured** (Phase 3).
 
@@ -139,12 +146,12 @@ jobs:
     detect-drift:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   ref: ${{ github.event.inputs.branch }}
 
             - name: Set up SSH
-              uses: webfactory/ssh-agent@v0.9.0
+              uses: webfactory/ssh-agent@v0.10.0
               with:
                   ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
 

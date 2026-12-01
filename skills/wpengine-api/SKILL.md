@@ -5,10 +5,10 @@ compatibility: "Any WP Engine account with API access enabled (Owner must turn i
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-08-31"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        wpengine-hosting-platform-api: "1.21.20"
+        wpengine-hosting-platform-api: "1.23.0"
 ---
 
 # WP Engine Hosting Platform API
@@ -19,8 +19,9 @@ WP Engine's account-level REST API (distinct from WP-CLI and from the WordPress 
 
 - Scripting an environment copy/clone (file system + DB from one environment to another) instead of doing it by hand in the dashboard
 - Triggering or restoring backups programmatically, e.g. as a pre-flight safety step before a risky operation
-- Managing domains, SSL certificates, or SSH keys without the dashboard UI
-- Purging object/page/CDN cache from automation (deploy scripts, CI)
+- Managing domains, SSL certificates, SSH keys, or SFTP users without the dashboard UI
+- Purging object/page/CDN cache from automation (deploy scripts, CI), or managing cache exclusion rules
+- Managing runtime secrets on Autoscale installs
 - Any WP Engine account-level action you'd otherwise do by clicking through my.wpengine.com
 
 Do NOT use for anything happening _inside_ WordPress itself (posts, options, plugins, users) — that's WP-CLI over SSH or the WordPress REST API, not this. This API doesn't touch WordPress content directly; it operates on the hosting environment as a whole.
@@ -104,7 +105,10 @@ For endpoints without a dedicated subcommand, use `request` to call any path dir
 php scripts/wpe-api.php request GET /installs/$INSTALL_ID/domains
 php scripts/wpe-api.php request POST /installs/$INSTALL_ID/domains --data='{"name":"example.com"}'
 php scripts/wpe-api.php request GET /accounts --query=limit=10
+php scripts/wpe-api.php request GET /installs/$INSTALL_ID/cache_exclusions
 ```
+
+Cache exclusions, SFTP users, and runtime secrets have no dedicated subcommand. Use `request` for them. `PUT .../cache_exclusions` replaces the whole rule list, so read it first and send back the full list.
 
 See [references/endpoints.md](references/endpoints.md) for the full resource/endpoint map and [references/curl-examples.md](references/curl-examples.md) for the raw-curl equivalents (useful if PHP isn't available, or to see exactly what the script is doing under the hood).
 

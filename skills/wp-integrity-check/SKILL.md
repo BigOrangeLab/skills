@@ -1,15 +1,14 @@
 ---
 name: wp-integrity-check
 description: "Use when auditing a WordPress site's plugins, themes, and core for unexpected modifications. Verifies wordpress.org-hosted code against the official checksums API, compares GitHub-hosted open-source plugins against upstream tags, and generates reference checksum snapshots for premium and unknown-source plugins so future changes can be detected."
-compatibility: "WordPress sites with SSH access and WP-CLI available on the server. Local git checkout assumed. Requires curl and sha256sum (Linux/CI runners) or shasum -a 256 (macOS built-in — not the same command)."
+compatibility: "WordPress sites with SSH access and WP-CLI 2.x or 3.x on the server (3.0+ adds mu-plugin checks and core --format). Local git checkout assumed. Requires curl, unzip, and sha256sum (Linux/CI runners) or shasum -a 256 (macOS built-in — not the same command)."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-29"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        wp-cli: "2.11.0"
-        gh: "2.92.0"
+        wp-cli: "3.0.1"
 ---
 
 # WordPress Integrity Check
@@ -38,18 +37,18 @@ Do NOT use this as a substitute for monitoring — schedule regular runs (see Ph
 
 | Tier                      | Source type                                     | Method                                                                         |
 | ------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------ |
-| **1 — Auto-verify**       | `wordpress.org` plugins, themes, and core       | WP-CLI checksums; falls back to the checksums API directly                     |
+| **1 — Auto-verify**       | `wordpress.org` plugins, themes, and core       | WP-CLI checksums (plugins, core); themes diffed against the wp.org zip         |
 | **2 — Upstream compare**  | `github.com/*` open-source plugins/themes       | Clone/download the tagged release and diff                                     |
 | **3 — Baseline snapshot** | Premium, CodeCanyon, SaaS plugins, `unknown ⚠️` | Generate local SHA-256 checksums as a reference; re-run to detect future drift |
 | **4 — Skip**              | `first-party` (in-repo) code                    | Covered by git history; no external reference needed                           |
 
 ### What counts as a "modification"
 
-WP-CLI (and the checksums API) flag three conditions:
+WP-CLI flags these conditions. The wording differs between the core and plugin commands:
 
-- **File does not verify** — the file exists but its hash does not match the published version. This is the most important flag — it means the file's content changed.
-- **File is missing** — a file that should be present (per the official release) is absent. May indicate intentional removal or deletion by an attacker.
-- **File should not exist** — a file present in the installation that does not appear in the official release. May be added by an update process, a plugin, or an attacker.
+- **Content changed** — the file exists but its hash does not match the published version. Core says `File doesn't verify against checksum`; plugins say `Checksum does not match`. This is the most important flag.
+- **File is missing** — core only (`File doesn't exist`). A file in the official release is absent. May be intentional removal or deletion by an attacker. The plugin command only walks files on disk, so it does not report missing plugin files.
+- **Extra file** — core says `File should not exist`; plugins say `File was added`. A file on disk that is not in the official release. May come from an update process, a plugin, or an attacker.
 
 Not every flag is malicious. Legitimate causes include: a host-applied patch, a local customization tracked in git, or a cache/log file. Each flag needs human review.
 
@@ -63,29 +62,37 @@ Flag any `unknown ⚠️` entries and resolve them before proceeding (ask the cl
 
 ### Phase 2: Tier 1 — Verify wordpress.org code via WP-CLI
 
-Run checksum verification over SSH for all plugins, themes, and core in one pass:
+Run checksum verification over SSH for plugins and core:
 
 ```bash
-# Plugins (--all covers everything WP-CLI knows about, skip unrecognized ones gracefully)
+# Plugins (--all covers every installed plugin; ones without wp.org checksums are skipped with a warning)
 ssh <user>@<host> -p <port> \
   "wp --path=<wp-path> plugin verify-checksums --all"
-
-# Themes
-ssh <user>@<host> -p <port> \
-  "wp --path=<wp-path> theme verify-checksums --all"
 
 # WordPress core
 ssh <user>@<host> -p <port> \
   "wp --path=<wp-path> core verify-checksums"
 ```
 
-WP-CLI silently skips plugins it cannot find checksums for (premium, first-party, etc.) — so `--all` is safe to run without filtering first.
+There is no `wp theme verify-checksums` command, and wordpress.org publishes no theme checksums. Verify wp.org themes with the zip diff in the fallback section below.
 
-For machine-readable output (useful for scripting or CI):
+For plugins it cannot find checksums for (premium, first-party, etc.), WP-CLI prints `Warning: Could not retrieve the checksums for version X of plugin Y, skipping.` and carries on. So `--all` is safe to run without filtering first.
+
+WP-CLI 3.0+ changes what `--all` covers:
+
+- **Must-use plugins are included.** Pass `--exclude-mu-plugins` to skip them. On 2.x, mu-plugins are not checked.
+- **Plugin folders without a readable main file are scanned too.** When WP-CLI cannot read a version, it warns `Assuming the current stable version (X) from WordPress.org` and checks against that. If the installed copy is older, every changed file shows as a mismatch. Read the warnings before trusting the result.
+
+For machine-readable output (useful for scripting or CI), keep stderr out of the JSON:
 
 ```bash
-wp --path=<wp-path> plugin verify-checksums --all --format=json 2>&1
+wp --path=<wp-path> plugin verify-checksums --all --format=json 2>verify-warnings.log
+
+# WP-CLI 3.0+ only: core also accepts --format
+wp --path=<wp-path> core verify-checksums --format=json 2>core-warnings.log
 ```
+
+Warnings and the final `Success:`/`Error:` line go to stderr. Merging them with `2>&1` breaks the JSON.
 
 #### Fallback: checksums API directly
 
@@ -102,10 +109,15 @@ curl -s "https://downloads.wordpress.org/plugin-checksums/${SLUG}/${VERSION}.jso
   | diff /tmp/expected.md5 -
 ```
 
-For themes, replace the URL path with `theme-checksums`:
+For wp.org themes, there is no checksums endpoint. Download the release zip and diff it:
 
 ```bash
-curl -s "https://downloads.wordpress.org/theme-checksums/${SLUG}/${VERSION}.json"
+SLUG=twentytwentyfour
+VERSION=1.3   # read from the theme's style.css header
+mkdir -p /tmp/theme-ref
+curl -sL "https://downloads.wordpress.org/theme/${SLUG}.${VERSION}.zip" -o /tmp/theme-ref/theme.zip
+unzip -q -o /tmp/theme-ref/theme.zip -d /tmp/theme-ref/
+diff -rq "/tmp/theme-ref/${SLUG}/" "wp-content/themes/${SLUG}/"
 ```
 
 For core, the endpoint is:
@@ -238,12 +250,11 @@ git commit -m "Integrity check: baseline checksums for premium plugins, all wp.o
 Add a WP-CLI checksum step to the drift-detection workflow (see `wp-github-deploy` skill) to catch modified third-party files on production before deploying:
 
 ```yaml
-- name: Verify plugin/theme checksums on production
+- name: Verify plugin and core checksums on production
   continue-on-error: true
   run: |
       ssh -p ${{ vars.DEPLOY_PORT }} ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }} \
         "wp --path=${{ vars.WP_PATH }} plugin verify-checksums --all ; \
-         wp --path=${{ vars.WP_PATH }} theme verify-checksums --all ; \
          wp --path=${{ vars.WP_PATH }} core verify-checksums"
 ```
 
@@ -257,7 +268,8 @@ For sites without SSH or CI access, [Core Checksum Verifier](https://wordpress.o
 
 ## Verification checklist
 
-- [ ] All `wordpress.org` plugins and themes checked via `wp plugin verify-checksums --all` and `wp theme verify-checksums --all`.
+- [ ] All `wordpress.org` plugins checked via `wp plugin verify-checksums --all`. Any `Assuming the current stable version` warnings reviewed.
+- [ ] All `wordpress.org` themes diffed against their release zip.
 - [ ] WordPress core checked via `wp core verify-checksums`.
 - [ ] Every flagged file reconciled against git (intentional modification, cowboy edit, or missing file — each classified and documented).
 - [ ] All GitHub-hosted open-source plugins diffed against the corresponding upstream tag.
@@ -267,7 +279,9 @@ For sites without SSH or CI access, [Core Checksum Verifier](https://wordpress.o
 
 ## Failure modes
 
-- **WP-CLI skips a plugin silently** — expected for premium/first-party plugins. Not an error. Confirm with `wp plugin list --fields=name,status` to see what was actually checked.
+- **WP-CLI skips a plugin with a `Could not retrieve the checksums` warning** — expected for premium/first-party plugins. Not an error. Compare the warnings against `wp plugin list --fields=name,status` to see what was actually checked.
+- **Many mismatches on a plugin after upgrading to WP-CLI 3.0** — check for an `Assuming the current stable version` warning. WP-CLI could not read the installed version and compared against the latest wp.org release. Re-run that plugin with `--version=<installed version>`.
+- **New mu-plugin rows in the report on WP-CLI 3.0** — `--all` now includes must-use plugins. Custom mu-plugins show as skipped. Use `--exclude-mu-plugins` to match 2.x output.
 - **Checksum mismatch on a file tracked in git** — cross-check: does the git version match the checksums API's expectation? If yes, the production file diverged from both. If the git version also mismatches the API, the repo itself has the modified file (possibly intentional; check the commit message).
 - **`checksums/` grows large** — only keep the current version's manifest plus one prior version per plugin. Delete older baselines via git once they are no longer useful.
 - **GitHub-hosted plugin has no version tags** — the install came from a branch snapshot (`-master` suffix is a common indicator). Note this in the PLUGINS.md Source column and baseline with Phase 4 instead of Phase 3.

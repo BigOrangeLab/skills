@@ -1,6 +1,6 @@
 # ALB developer API
 
-All snippets belong in a **child theme** `functions.php`. Verified against Enfold 7.1.6.
+All snippets belong in a **child theme** `functions.php`. Written against Enfold 7.1.6 and checked against the 8.0–8.3.2 changelog. Version-specific notes are labelled.
 
 ## Post meta and status API
 
@@ -38,6 +38,13 @@ delete_post_meta( $post_id, '_avia_builder_shortcode_tree' );   // force a rebui
 ```
 
 `clean_up_shortcode()` balances opening/closing tags; it does not invent missing attributes. Generate a distinct `av_uid` for every element you emit.
+
+Enfold 8.3.1 tightened what users can save through the builder:
+
+- Users without the `unfiltered_html` capability (Contributors, Authors, and site admins on multisite) get their ALB content cleaned on save, the same way WordPress cleans normal posts. Scripts are removed and the user sees a notice. On 7.x and 8.0–8.3 this content was not cleaned.
+- Users can no longer change the ALB content of pages they are not allowed to edit, and the builder preview no longer shows data from such posts.
+
+A direct `update_post_meta()` call (WP-CLI, import script) bypasses the builder's save path. Escape attribute values yourself, and do not put scripts into content that a low-privilege author will later re-save — the next save strips them.
 
 Back up the database before any bulk rewrite. There is no undo.
 
@@ -155,6 +162,8 @@ class my_sc_widget extends aviaShortcodeTemplate {
 }
 ```
 
+On Enfold 8.0+, the `tab` value picks the collapsible section of the element panel (a searchable sidebar by default; _Enfold → Layout Builder → Position Of The Element Panel_ switches back to the 7.x top toolbar). Bundled element icons are vector graphics. To replace them from a child theme, use the `avf_builder_element_icon_file` filter; the changelog does not document its arguments, so read them from the theme source.
+
 Defining `popup_elements()` is what gives the element an edit button and modal. Omit it for an element with no options.
 
 For nested elements, declare children with `$this->config['shortcode_nested'] = [ 'my_widget_item' ];`.
@@ -169,6 +178,8 @@ Predefined element presets, managed under _Enfold → Custom Elements_. A CET is
 - Editing a CET affects only **newly added** instances — unless the option is **locked**.
 - **Locking** an option (the padlock beside it in the CET modal) removes it from the per-instance modal and propagates its value to every existing instance on next page load. This is the mechanism for site-wide consistency.
 - Settings: _Custom Elements Management_ controls who may edit; _Custom Elements Locked Options_ controls whether locked values are visible.
+- **Enfold 8.3.1+:** the _Editors and Admins_ management setting means editors and administrators only. On earlier versions it also let Authors and Contributors edit custom elements. If authors relied on that, they lose access after the update.
+- **Enfold 8.0+:** custom elements can be added and edited from the builder's element panel at any time.
 
 Clear the server cache after changing a locked option — existing pages re-render from cached CSS otherwise.
 
@@ -231,6 +242,7 @@ Constraints:
 | `avf_custom_layout__post_types`     | Restrict Custom Page Layout target post types  |
 | `avia_builder_precompile`           | Rewrite shortcode attributes before render     |
 | `avf_alb_element_animation`         | Adjust element animation handling              |
+| `avf_builder_element_icon_file`     | Replace builder element icons (8.0+)           |
 
 Per-element filters follow `avf_<element>_<thing>` (`avf_default_container_tag_textblock`, `avf_content_slider_defaults`, `avf_chartjs_config_object`, …). Enumerate them for a given element with:
 

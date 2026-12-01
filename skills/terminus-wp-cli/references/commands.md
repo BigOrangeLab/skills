@@ -77,18 +77,21 @@ terminus remote:wp <site>.live -- cron event run <hook-name>
 
 ## Useful flags
 
-| Flag                  | Purpose                            |
-| --------------------- | ---------------------------------- |
-| `--yes`               | Auto-confirm all WP-CLI prompts    |
-| `--no-interaction`    | Suppress all interactive questions |
-| `--progress`          | Show a progress bar (requires TTY) |
-| `--retry=N`           | Retry on failure up to N times     |
-| `-v` / `-vv` / `-vvv` | Increase verbosity for debugging   |
+Terminus flags go before `--`. WP-CLI flags go after it. WP-CLI rejects Terminus-only flags.
+
+| Flag                  | Side                 | Purpose                            |
+| --------------------- | -------------------- | ---------------------------------- |
+| `--yes`               | Terminus and WP-CLI  | Auto-confirm prompts               |
+| `--no-interaction`    | Terminus             | Suppress all interactive questions |
+| `--progress`          | Terminus             | Show a progress bar (requires TTY) |
+| `--retry=N`           | Terminus             | Retry on failure up to N times     |
+| `-v` / `-vv` / `-vvv` | Terminus             | Increase verbosity for debugging   |
+| `--include-vcs`       | WP-CLI 3.0+ (update) | Also update VCS-checkout plugins   |
 
 Example combining Terminus and WP-CLI flags:
 
 ```bash
-terminus remote:wp <site>.live --yes -- plugin update --all --no-interaction
+terminus remote:wp <site>.live --yes --no-interaction -- plugin update --all
 ```
 
 ## Further reading

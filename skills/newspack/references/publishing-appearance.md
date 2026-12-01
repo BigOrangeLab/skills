@@ -6,7 +6,7 @@ Comprehensive reference for Newspack publishing features, themes, blocks, homepa
 
 ## 1. Newspack Themes
 
-_Docs: [help.newspack.com/publishing-appearance/themes/](https://help.newspack.com/publishing-appearance/themes/) · [help.newspack.com/plugins-themes/newspack-themes/](https://help.newspack.com/plugins-themes/newspack-themes/) · Repos: [newspack-theme](https://github.com/Automattic/newspack-theme) (classic) · [newspack-block-theme](https://github.com/Automattic/newspack-block-theme) (FSE)_
+_Docs: [help.newspack.com/publishing-and-appearance/themes/](https://help.newspack.com/publishing-and-appearance/themes/) · [help.newspack.com/publishing-and-appearance/themes/newspack-block-theme/](https://help.newspack.com/publishing-and-appearance/themes/newspack-block-theme/) · Repos: [newspack-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-theme) (classic) · [newspack-block-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-block-theme) (FSE)_
 
 ### Available Themes
 
@@ -27,7 +27,7 @@ Each child theme is named after a notable journalist or media figure: Joseph Pul
 
 ### Newspack Block Theme (FSE)
 
-_Repo: [github.com/Automattic/newspack-block-theme](https://github.com/Automattic/newspack-block-theme)_
+_Repo: [newspack-workspace/themes/newspack-block-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-block-theme)_
 
 A separate **Newspack Block Theme** supports full-site editing (FSE). It is incompatible with the Customizer-based classic child theme model — do not confuse the two systems.
 
@@ -83,7 +83,7 @@ Each variation overrides colors and typography from `theme.json`. Custom style v
 
 Override templates in a child block theme by placing a same-named file in the child's `templates/` directory.
 
-#### Template parts (12 files)
+#### Template parts (8 files as of 1.33)
 
 | Part                                          | Notes                   |
 | --------------------------------------------- | ----------------------- |
@@ -91,8 +91,10 @@ Override templates in a child block theme by placing a same-named file in the ch
 | `footer` / `footer-desktop` / `footer-mobile` | Responsive footer split |
 | `post-footer`                                 | Per-post footer content |
 | `sidebar-contents`                            | Sidebar region          |
-| `comments-contents` / `comments-menu`         | Comments area           |
-| `search-contents` / `search-menu`             | Search area             |
+
+Block theme 1.28 and earlier also shipped `comments-contents`, `comments-menu`, `search-contents`, and `search-menu` (12 parts). In 1.29 the search parts were replaced by the **Overlay Search** block (`newspack/overlay-search`). In 1.33 the comments parts were replaced by the **Comments Panel** block (`newspack/comments-panel`). Both blocks are registered by the Newspack plugin, not the theme. A child theme that overrides the removed parts should move to these blocks.
+
+Other block-theme additions since 1.28: a **Responsive Container** block (`newspack/responsive-container`, 1.29) for header and footer layouts, and built-in ad slots with spacing control (1.30). Ad slots use the **Ad Slot** block (`newspack-ads/ad-slot`) from Newspack Ads 3.12+.
 
 #### Patterns
 
@@ -164,7 +166,7 @@ The Newspack Block Theme exposes settings and styles via `theme.json`. Use the S
 
 ## 2. Newspack-Specific Blocks
 
-_Docs: [help.newspack.com/publishing-appearance/blocks/](https://help.newspack.com/publishing-appearance/blocks/)_
+_Docs: [help.newspack.com/publishing-and-appearance/blocks/](https://help.newspack.com/publishing-and-appearance/blocks/)_
 
 All custom blocks are provided by the **Newspack Blocks** plugin. They appear in the block inserter under the Newspack section.
 
@@ -303,7 +305,7 @@ All custom blocks are provided by the **Newspack Blocks** plugin. They appear in
 
 ## 3. Homepage Management Patterns
 
-_Docs: [help.newspack.com/publishing-appearance/homepage-management/](https://help.newspack.com/publishing-appearance/homepage-management/)_
+_Docs: [help.newspack.com/publishing-and-appearance/blocks/homepage-posts/](https://help.newspack.com/publishing-and-appearance/blocks/homepage-posts/)_
 
 ### Primary Tool: Content Loop Block
 
@@ -349,7 +351,7 @@ Two options, both configurable in the block settings:
 
 ## 4. Guest Contributors Setup
 
-_Docs: [help.newspack.com/publishing-appearance/guest-contributors/](https://help.newspack.com/publishing-appearance/guest-contributors/) · Repos: [newspack-guest-authors](https://github.com/Automattic/newspack-guest-authors) · [newspack-co-authors-plus-tools](https://github.com/Automattic/newspack-co-authors-plus-tools)_
+_Docs: [help.newspack.com/publishing-and-appearance/guest-contributors/](https://help.newspack.com/publishing-and-appearance/guest-contributors/) · Repos: [newspack-guest-authors](https://github.com/Automattic/newspack-guest-authors) (archived) · [newspack-co-authors-plus-tools](https://github.com/Automattic/newspack-co-authors-plus-tools)_
 
 ### Two Constructs
 
@@ -399,7 +401,7 @@ The migration handles both Guest Author records linked to existing WordPress use
 
 ## 5. Federated Sites
 
-_Docs: [help.newspack.com/publishing-appearance/federated-sites/](https://help.newspack.com/publishing-appearance/federated-sites/) · Repo (Newspack Network content distribution): [newspack-distributor](https://github.com/Automattic/newspack-distributor)_
+_Docs: [help.newspack.com/federated-sites/](https://help.newspack.com/federated-sites/) · Repos: [newspack-network](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-network) (monorepo) · [newspack-distributor](https://github.com/Automattic/newspack-distributor) (Distributor tweaks)_
 
 Newspack offers two architectures for multi-publication organizations: Multibranded Site and Newspack Network.
 
@@ -494,45 +496,45 @@ A hub-and-node architecture connecting fully independent WordPress sites (each w
 
 ## 6. Plugin List
 
-_Docs: [help.newspack.com/plugins-themes/newspack-plugins/](https://help.newspack.com/plugins-themes/newspack-plugins/) · [help.newspack.com/plugins-themes/third-party-services-integrations/](https://help.newspack.com/plugins-themes/third-party-services-integrations/)_
+_Docs: [help.newspack.com/plugins-and-themes/](https://help.newspack.com/plugins-and-themes/) · [help.newspack.com/plugins-and-themes/third-party-services-integrations/](https://help.newspack.com/plugins-and-themes/third-party-services-integrations/)_
 
 ### First-Party Newspack Plugins
 
-| Plugin                      | Repo                                                                             | Purpose                                                                                                                                                                            |
-| --------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Newspack Plugin**         | [newspack-plugin](https://github.com/Automattic/newspack-plugin)                 | Central installer, configuration wizard dashboard, installs and configures all required and recommended plugins                                                                    |
-| **Newspack Ads**            | [newspack-ads](https://github.com/Automattic/newspack-ads)                       | Connects to Google Ad Manager or Broadstreet for display advertising; manages placements, ad units, and in-content ad insertion                                                    |
-| **Newspack Blocks**         | [newspack-blocks](https://github.com/Automattic/newspack-blocks)                 | All custom Gutenberg blocks: Content Loop, Post Carousel, Donate, Checkout Button, Ad, Newsletter Subscription Form, Author Profile, Reader Registration, YouTube Playlist, Iframe |
-| **Newspack Campaigns**      | [newspack-popups](https://github.com/Automattic/newspack-popups)                 | Overlay, inline, and above-header prompt/CTA management (formerly Newspack Popups); connects to Reader Activation System                                                           |
-| **Newspack Listings**       | [newspack-listings](https://github.com/Automattic/newspack-listings)             | Directory pages for Events, Generic, Marketplace, and Places listing content types; includes Curated List block                                                                    |
-| **Newspack Media Partners** | [newspack-media-partners](https://github.com/Automattic/newspack-media-partners) | Displays partner logos on collaborative posts                                                                                                                                      |
-| **Newspack Newsletters**    | [newspack-newsletters](https://github.com/Automattic/newspack-newsletters)       | Block-based email composition and ESP-integrated send (Mailchimp, ActiveCampaign, Campaign Monitor, Constant Contact)                                                              |
-| **Newspack Sponsors**       | [newspack-sponsors](https://github.com/Automattic/newspack-sponsors)             | Sponsored and underwritten content management with visual attribution (sponsor flag, byline, disclaimer, logo)                                                                     |
-| **Newspack Supporters**     | [newspack-supporters](https://github.com/Automattic/newspack-supporters)         | Managing and displaying site supporters                                                                                                                                            |
+| Plugin                      | Repo                                                                                                            | Purpose                                                                                                                                                                            |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Newspack Plugin**         | [newspack-plugin](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-plugin)           | Central installer, configuration wizard dashboard, installs and configures all required and recommended plugins                                                                    |
+| **Newspack Ads**            | [newspack-ads](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-ads)                 | Connects to Google Ad Manager or Broadstreet for display advertising; manages placements, ad units, and in-content ad insertion                                                    |
+| **Newspack Blocks**         | [newspack-blocks](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-blocks)           | All custom Gutenberg blocks: Content Loop, Post Carousel, Donate, Checkout Button, Ad, Newsletter Subscription Form, Author Profile, Reader Registration, YouTube Playlist, Iframe |
+| **Newspack Campaigns**      | [newspack-popups](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-popups)           | Overlay, inline, and above-header prompt/CTA management (formerly Newspack Popups); connects to Reader Activation System                                                           |
+| **Newspack Listings**       | [newspack-listings](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-listings)       | Directory pages for Events, Generic, Marketplace, and Places listing content types; includes Curated List block                                                                    |
+| **Newspack Media Partners** | [newspack-media-partners](https://github.com/Automattic/newspack-media-partners) (archived)                     | Displays partner logos on collaborative posts                                                                                                                                      |
+| **Newspack Newsletters**    | [newspack-newsletters](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-newsletters) | Block-based email composition and ESP-integrated send (Mailchimp, ActiveCampaign, Campaign Monitor, Constant Contact)                                                              |
+| **Newspack Sponsors**       | [newspack-sponsors](https://github.com/Automattic/newspack-workspace/tree/main/plugins/newspack-sponsors)       | Sponsored and underwritten content management with visual attribution (sponsor flag, byline, disclaimer, logo)                                                                     |
+| **Newspack Supporters**     | [newspack-supporters](https://github.com/Automattic/newspack-supporters) (separate repo, last updated 2021)     | Managing and displaying site supporters                                                                                                                                            |
 
 ### Notable Additional Plugins
 
 These Newspack-maintained plugins are not part of the core suite but address common publisher needs:
 
-| Plugin                              | Repo                                                                                             | Purpose                                                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| **Newspack Image Credits**          | [newspack-image-credits](https://github.com/Automattic/newspack-image-credits)                   | Adds photo credit fields to media; displays credits on images in posts                              |
-| **Newspack Guest Authors**          | [newspack-guest-authors](https://github.com/Automattic/newspack-guest-authors)                   | Adds a Guest Author user role with limited publishing and media capabilities                        |
-| **Newspack Co-Authors Plus Tools**  | [newspack-co-authors-plus-tools](https://github.com/Automattic/newspack-co-authors-plus-tools)   | Tools for managing Co-Authors Plus data, including migration utilities                              |
-| **Newspack Content Converter**      | [newspack-content-converter](https://github.com/Automattic/newspack-content-converter)           | Automated conversion of pre-Gutenberg post content to blocks — useful for legacy content migrations |
-| **Newspack Distributor**            | [newspack-distributor](https://github.com/Automattic/newspack-distributor)                       | Tweaks and extensions to the Distributor plugin for Newspack Network content distribution           |
-| **Newspack RSS Enhancements**       | [newspack-rss-enhancements](https://github.com/Automattic/newspack-rss-enhancements)             | Customized RSS feeds for syndication partners                                                       |
-| **Newspack Scheduled Post Checker** | [newspack-scheduled-post-checker](https://github.com/Automattic/newspack-scheduled-post-checker) | Fixes missed WordPress schedule events (no-nonsense approach)                                       |
-| **Newspack Videos**                 | [newspack-videos](https://github.com/Automattic/newspack-videos)                                 | Manage and embed videos                                                                             |
-| **Newspack Election Kit**           | [newspack-electionkit](https://github.com/Automattic/newspack-electionkit)                       | Sample ballot tool generator and database manager for local elected officials                       |
+| Plugin                              | Repo                                                                                                        | Purpose                                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Newspack Image Credits**          | [newspack-image-credits](https://github.com/Automattic/newspack-image-credits) (archived)                   | Adds photo credit fields to media; displays credits on images in posts                              |
+| **Newspack Guest Authors**          | [newspack-guest-authors](https://github.com/Automattic/newspack-guest-authors) (archived)                   | Adds a Guest Author user role with limited publishing and media capabilities                        |
+| **Newspack Co-Authors Plus Tools**  | [newspack-co-authors-plus-tools](https://github.com/Automattic/newspack-co-authors-plus-tools)              | Tools for managing Co-Authors Plus data, including migration utilities                              |
+| **Newspack Content Converter**      | [newspack-content-converter](https://github.com/Automattic/newspack-content-converter)                      | Automated conversion of pre-Gutenberg post content to blocks — useful for legacy content migrations |
+| **Newspack Distributor**            | [newspack-distributor](https://github.com/Automattic/newspack-distributor)                                  | Tweaks and extensions to the Distributor plugin for Newspack Network content distribution           |
+| **Newspack RSS Enhancements**       | [newspack-rss-enhancements](https://github.com/Automattic/newspack-rss-enhancements) (archived)             | Customized RSS feeds for syndication partners                                                       |
+| **Newspack Scheduled Post Checker** | [newspack-scheduled-post-checker](https://github.com/Automattic/newspack-scheduled-post-checker) (archived) | Fixes missed WordPress schedule events (no-nonsense approach)                                       |
+| **Newspack Videos**                 | [newspack-videos](https://github.com/Automattic/newspack-videos) (archived)                                 | Manage and embed videos                                                                             |
+| **Newspack Election Kit**           | [newspack-electionkit](https://github.com/Automattic/newspack-electionkit) (archived)                       | Sample ballot tool generator and database manager for local elected officials                       |
 
 ### Premium Plugins (Paid Newspack Plans Only)
 
-| Plugin                          | Purpose                                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------------- |
-| **WooCommerce Name Your Price** | Flexible/custom donation amounts                                                            |
-| **WooCommerce Subscriptions**   | Recurring monthly/annual payments                                                           |
-| **WooCommerce Memberships**     | Content gating (registration walls, paywalls) — must be configured by Newspack support team |
+| Plugin                          | Purpose                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **WooCommerce Name Your Price** | Flexible/custom donation amounts                                                                                                     |
+| **WooCommerce Subscriptions**   | Recurring monthly/annual payments                                                                                                    |
+| **WooCommerce Memberships**     | Legacy content gating (registration walls, paywalls) for sites not yet moved to Access Control — configured by Newspack support team |
 
 ### Infrastructure Dependencies
 

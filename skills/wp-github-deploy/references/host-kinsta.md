@@ -199,6 +199,7 @@ Any path listed there will be deployed then immediately removed. Paths not liste
 
 - **IP allowlist conflict**: If the Kinsta site has an IP allowlist configured, GitHub Actions runner IPs will be blocked. Disable the allowlist before the workflow can succeed — this is the most common failure mode.
 - **Pull model, not push**: There is no rsync step. The server fetches and hard-resets to the pushed branch. Files not tracked in git (uploads, cache) are untouched.
+- **Automatic updates are off on a git checkout**: A `.git` directory in the deploy path, or in any directory above it, makes WordPress treat the site as a VCS checkout and skip automatic updates. That is usually what you want here, because updates should come through the repo. From WordPress 7.2 a `.git` file (a worktree or submodule) has the same effect. WP-CLI 3.0's `wp plugin update` and `wp theme update` also skip VCS-controlled plugins and themes unless you pass `--include-vcs`. Re-enable automatic updates only as a deliberate choice, with the `automatic_updates_is_vcs_checkout` filter.
 - **`appleboy/ssh-action` version**: Pin to a specific version tag. Check the [action's releases](https://github.com/appleboy/ssh-action/releases) for the current stable tag.
 
 ## Drift detection

@@ -69,7 +69,7 @@ Bulk activation and deactivation of all prompts within a campaign is available f
 
 ## Newsletters
 
-_Docs: [help.newspack.com/engagement/newsletters/](https://help.newspack.com/engagement/newsletters/)_
+_Docs: [help.newspack.com/engagement/newspack-newsletters/](https://help.newspack.com/engagement/newspack-newsletters/)_
 
 ### Supported Email Service Providers
 
@@ -152,9 +152,39 @@ Omitting these placeholders will cause the footer to fail Mailchimp compliance r
 
 ## Content Gating
 
-_Docs: [help.newspack.com/engagement/content-gating/](https://help.newspack.com/engagement/content-gating/)_
+_Docs: [help.newspack.com/engagement/reader-activation-system/content-gating/](https://help.newspack.com/engagement/reader-activation-system/content-gating/)_
 
-### Prerequisites
+### Two gating systems
+
+Newspack now has two content gating systems. Check which one a site uses before you change anything.
+
+- **Access Control** — Newspack's native gating system, built into the Newspack plugin. It replaces WooCommerce Memberships. Newspack is switching it on one site at a time. If `Newspack > Audience > Access Control` is missing, ask in `#newspack-help` where the site is in the queue.
+- **WooCommerce Memberships** (legacy) — sites that set up gating before Access Control may still use it. The rest of this section after "Access Control" describes that setup.
+
+Not sure which one a site uses? Ask in `#newspack-help`.
+
+_Docs: [Access Control](https://help.newspack.com/engagement/reader-activation-system/content-gating/access-control/) · [WooCommerce Memberships](https://help.newspack.com/engagement/reader-activation-system/content-gating/woocommerce-memberships/)_
+
+### Access Control (current)
+
+1. Go to `Newspack > Audience > Access Control` and click **Add Content Gate**.
+2. Name the gate (internal only).
+3. Set **access rules**. Turn on Registered Access (log in; optional metering and email verification), Paid Access, or both. Paid Access conditions are alternatives: an active subscription, a one-time purchase with an access duration, a whitelisted email domain, reader data, or institutional access.
+4. Set **content rules**: all posts, categories, tags, or single posts. Selections of one type combine with OR; different types combine with AND. Turn on **Match any rule** to OR across types.
+5. Edit the gate layout. Each enabled access layer has its own layout. Display it inline after a set number of teaser paragraphs, or as an overlay.
+6. Save.
+
+Behavior to know:
+
+- Registered Access and Paid Access are two walls in sequence. A logged-in reader without a paid condition still sees the paywall.
+- Metering is set per gate. The countdown banner is off by default.
+- **Gate Priority** (menu on the Access Control screen) decides which gate wins when several apply to one post.
+- A post's **Access Control Settings** sidebar panel shows the gates that apply. **Disable access control restrictions for this post** exempts it.
+- **Advanced Settings** on the Access Control screen holds site-wide options: restrict content in RSS feeds, and let readers from recent newsletter links bypass gates for one hour.
+- Readers without access cannot see comments on gated posts. Admins and editors bypass all gates on the front end.
+- Group subscriptions and institutional access (IP range or email domain) are built in. The separate Teams for WooCommerce Memberships add-ons are not needed on Access Control sites.
+
+### WooCommerce Memberships (legacy) prerequisites
 
 - Contact your Newspack Technical Account Manager (TAM) via **Slack (#newspack-help)** before configuring content gating to align your business model with available technical options.
 - WooCommerce Memberships must be configured by the Newspack support team — this is not a self-service initial configuration.
@@ -220,7 +250,7 @@ JavaScript:
 
 ## Audience Management and Reader Segmentation
 
-_Docs: [help.newspack.com/engagement/audience-management/](https://help.newspack.com/engagement/audience-management/)_
+_Docs: [help.newspack.com/engagement/reader-activation-system/](https://help.newspack.com/engagement/reader-activation-system/)_
 
 ### Reader Activation System (RAS) Overview
 
@@ -356,7 +386,7 @@ Requires WooCommerce and WooCommerce Subscriptions.
 
 ## Social Media Integration
 
-_Docs: [help.newspack.com/engagement/social-media/](https://help.newspack.com/engagement/social-media/)_
+_Docs: [help.newspack.com/engagement/social/](https://help.newspack.com/engagement/social/)_
 
 ### Underlying System
 

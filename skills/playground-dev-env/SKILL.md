@@ -1,15 +1,15 @@
 ---
 name: playground-dev-env
 description: "Spin up a disposable local WordPress dev environment with @wp-playground/cli — no Docker, MySQL, or Apache. Use the `start` command for day-to-day plugin/theme work: auto-mount, version pinning, blueprints, persistence, and one-command boot."
-compatibility: "@wp-playground/cli v3.x. Requires Node.js 20.18+ (LTS). Runs WordPress in WebAssembly with SQLite; defaults to latest WP and PHP 8.3. macOS, Linux, Windows."
+compatibility: "@wp-playground/cli v3.x. 3.1.55+ requires Node.js 24.18+ and npm 11.16+; 3.1.54 and earlier ran on Node.js 20.10+. Runs WordPress in WebAssembly with SQLite; defaults to latest WP and PHP 8.3. macOS, Linux, Windows."
 license: GPL-2.0-or-later
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-06-18"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        "@wp-playground/cli": "3.1.39"
-        node: "20.18"
+        "@wp-playground/cli": "3.1.67"
+        node: "24.18"
 ---
 
 # playground-dev-env
@@ -34,7 +34,7 @@ Do **not** use Playground for anything touching production data, native PHP exte
 
 ## Inputs required
 
-- **Node.js ≥ 20.18** — verify with `node -v`. `npx` ships with npm; no global install needed.
+- **Node.js ≥ 24.18 and npm ≥ 11.16** — verify with `node -v` and `npm -v`. Required since CLI 3.1.55 (2026-09-21). Versions up to 3.1.54 ran on Node.js ≥ 20.10. `npx` ships with npm; no global install needed.
 - **A project directory** — the plugin/theme/`wp-content`/WordPress root to develop against (defaults to the current working directory).
 - **Optional**: desired WP version, PHP version (default 8.3), a Blueprint JSON path, a free port (default 9400).
 
@@ -43,7 +43,8 @@ Do **not** use Playground for anything touching production data, native PHP exte
 ### 1. Confirm Node version
 
 ```bash
-node -v        # must be >= 20.18
+node -v        # must be >= 24.18
+npm -v         # must be >= 11.16
 ```
 
 ### 2. Start a dev environment (the common path)
@@ -53,7 +54,7 @@ cd path/to/my-plugin-or-theme
 npx @wp-playground/cli@latest start
 ```
 
-`start` auto-detects the project type, mounts it, persists the site under `~/.wordpress-playground/sites/<path-hash>/` (hash derived from the working directory, so projects stay isolated), logs in as admin, and opens `http://localhost:9400`.
+`start` auto-detects the project type, mounts it, persists the site under `~/.wordpress-playground/sites/<path-hash>/` (hash derived from the working directory, so projects stay isolated), logs in as admin, and opens `http://127.0.0.1:9400`.
 
 Common flags (run `npx @wp-playground/cli@latest start --help` for the full list):
 
@@ -82,14 +83,14 @@ Full flag reference (mounts, `--wordpress-install-mode`, `--workers`, `--phpmyad
 
 ## Verification
 
-- The CLI prints a URL (default `http://localhost:9400`) and opens it; the site loads.
+- The CLI prints a URL (default `http://127.0.0.1:9400`) and opens it; the site loads.
 - Your plugin/theme appears and can be activated (auto-mount worked).
 - After stopping and re-running `start` in the same directory, your changes persist (same `<path-hash>` site).
 - For scripted runs, add `--verbosity=debug` to confirm each step (mounts, blueprint steps) executed.
 
 ## Failure modes
 
-- **CLI errors about Node version** — upgrade to Node.js ≥ 20.18.
+- **CLI errors about Node version** — upgrade to Node.js ≥ 24.18 (npm ≥ 11.16). If you can't upgrade yet, pin `@wp-playground/cli@3.1.54`, the last release that ran on Node.js 20.10+.
 - **Port 9400 already in use** — pass `--port=<free-port>`.
 - **Changes don't persist / wrong site loaded** — `start` keys the saved site off the working directory. Run it from the same directory each time; use `--reset` to discard a stale stored site.
 - **Auto-mount picked the wrong mode** — plugin needs a `Plugin Name:` header; theme needs `style.css` with `Theme Name:`. Use `server --mount=...` for explicit control, or `--no-auto-mount`.

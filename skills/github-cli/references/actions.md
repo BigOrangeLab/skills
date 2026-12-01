@@ -61,6 +61,15 @@ gh run watch 9876543210
 gh run watch 9876543210 --exit-status   # exit non-zero if run fails (useful in scripts)
 ```
 
+### Wait for pull request events without polling (gh 2.105+, preview)
+
+`gh event listen` waits for a pull request event instead of polling. It exits after the first event unless you pass `--count` or `--follow`. It uses GitHub Event Streams, which is in preview with a wait list, so keep `gh run watch` or `gh pr checks --watch` as the fallback.
+
+```bash
+gh event listen --resource https://github.com/owner/repo/pull/123 \
+  --event com.github.pull_request.check_suite.status.changed.v1 --jq .data.conclusion --timeout 30m
+```
+
 ### Re-run a failed run
 
 ```bash

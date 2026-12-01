@@ -1,13 +1,16 @@
 ---
 name: google-ads-js
 description: "Implement Google Ads JavaScript integrations: gtag.js conversion tracking, remarketing, enhanced conversions, Consent Mode v2, and programmatic campaign management via the Google Ads REST API. Use when adding any Google Ads measurement or management code to a website."
-compatibility: "Any website with JavaScript. Google Ads REST API requires Node.js 18+ or a modern browser. Current minimum API version: v21 (default: v22)."
+compatibility: "Any website with JavaScript. Google Ads REST API examples need Node.js 22+ (built-in fetch) or a modern browser. Supported API versions: v23 to v26 (default: v26)."
 license: MIT
-author: georgestephanis
-version: "1.0"
-written_against:
-    google_ads_api: "v22"
-    gtag_js: "2026"
+metadata:
+    author: georgestephanis
+    version: "1.1"
+    written: "2026-12-01"
+    written_against:
+        google_ads_api: "v26"
+        gtag_js: "2026"
+        consent_mode: "v2"
 ---
 
 # Google Ads JavaScript Integration
@@ -137,11 +140,12 @@ See [references/consent-mode.md](references/consent-mode.md).
 
 See [references/rest-api.md](references/rest-api.md) for detailed auth flow and GAQL examples.
 
-**Current API versions (June 2026):**
+**Current API versions (December 2026):**
 
-- Minimum supported: **v21** (v20 sunsets June 2026)
-- Default / recommended: **v22**
-- Base URL: `https://googleads.googleapis.com/v22/`
+- Latest: **v26** (v26.2, released 2026-11-11). Use it for new code.
+- Still supported: **v23** (sunsets February 2027), **v24** (May 2027), **v25** (August 2027). v26 sunsets November 2027.
+- Sunset: **v22 and older**. v22 sunset on 2026-10-07.
+- Base URL: `https://googleads.googleapis.com/v26/`
 
 **Required headers on every request:**
 
@@ -190,7 +194,7 @@ const query = `
 `;
 
 const res = await fetch(
-	`https://googleads.googleapis.com/v22/customers/${customerId}/googleAds:search`,
+	`https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:search`,
 	{
 		method: "POST",
 		headers: {
@@ -218,7 +222,7 @@ See [references/gaql.md](references/gaql.md) for more query patterns and the GAQ
 **REST API:**
 
 - Start with a test manager account (developer token works immediately against test accounts with no approval needed).
-- Call `GET https://googleads.googleapis.com/v22/customers:listAccessibleCustomers` to confirm auth is working before making mutations.
+- Call `GET https://googleads.googleapis.com/v26/customers:listAccessibleCustomers` to confirm auth is working before making mutations.
 - All costs returned as `cost_micros` — divide by `1_000_000` for the currency amount.
 
 ## Failure modes
@@ -227,7 +231,7 @@ See [references/gaql.md](references/gaql.md) for more query patterns and the GAQ
 - **Enhanced conversions not matching** — ensure `gtag('set', 'user_data', ...)` fires _before_ the conversion event on the same page load.
 - **API returns 401** — access token expired (valid for 1 hour); exchange refresh token for a new one.
 - **API returns 403 `DEVELOPER_TOKEN_NOT_APPROVED`** — developer token is in test mode; it only works against test accounts until approved. Apply for Basic access in Google Ads > API Center.
-- **API returns 400 on v19/v20** — those versions are sunset. Update the URL path to `v22`.
+- **API calls fail on v22 or older** — those versions are sunset. Update the URL path to `v26`. Check the [release notes](https://developers.google.com/google-ads/api/docs/release-notes) for removed fields when you jump versions. For example, v26 removed `customer.conversion_tracking_setting.enhanced_conversions_for_leads_enabled`; read `customer.conversion_tracking_setting.enablement_setting` instead.
 - **`login-customer-id` errors** — include this header only when the authenticating user is an MCC manager; omit it for direct account access.
 - **Consent Mode blocking conversions** — expected in EEA/UK without consent; Google models conversions from consented users. Confirm Consent Mode V2 (not V1) is implemented.
 

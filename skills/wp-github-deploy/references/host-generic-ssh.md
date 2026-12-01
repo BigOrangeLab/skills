@@ -16,10 +16,10 @@ jobs:
     deploy:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
 
             - name: Set up SSH
-              uses: webfactory/ssh-agent@v0.9
+              uses: webfactory/ssh-agent@v0.10.0
               with:
                   ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
 

@@ -14,7 +14,8 @@ For `@wp-playground/cli` v3.x. Always confirm the current set with `npx @wp-play
 
 ## Requirements & defaults
 
-- **Node.js ≥ 20.18** (LTS).
+- **Node.js ≥ 24.18 and npm ≥ 11.16** since 3.1.55. Releases up to 3.1.54 ran on Node.js ≥ 20.10.
+- Default site URL: `http://127.0.0.1:<port>` (override with `--site-url`).
 - Default WordPress: **latest stable**. Default PHP: **8.3** (chosen for performance).
 - Default port: **9400** (when available).
 - `start` persists the site under `~/.wordpress-playground/sites/<path-hash>/`. `server` uses temporary storage unless you mount it yourself.
@@ -25,7 +26,7 @@ For `@wp-playground/cli` v3.x. Always confirm the current set with `npx @wp-play
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | `--path=<path>`      | Project directory. Defaults to the current working directory. (Note: does not change which directory the saved site belongs to.) |
 | `--wp=<version>`     | WordPress version. Defaults to latest.                                                                                           |
-| `--php=<version>`    | PHP version. Defaults to 8.3.                                                                                                    |
+| `--php=<version>`    | PHP version: 8.5, 8.4, 8.3, 8.2, 8.1, 8.0, 7.4, or 5.2. Defaults to 8.3.                                                         |
 | `--port=<port>`      | Server port. Defaults to 9400 when available.                                                                                    |
 | `--blueprint=<path>` | JSON Blueprint file to execute on boot.                                                                                          |
 | `--login`            | Auto-login as administrator. Defaults to **true**.                                                                               |

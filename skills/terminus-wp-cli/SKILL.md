@@ -5,11 +5,11 @@ compatibility: "Pantheon-hosted WordPress sites. Requires Terminus ≥4, PHP 8.2
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
-    written: "2026-05-22"
+    version: "1.2"
+    written: "2026-12-01"
     written_against:
-        terminus: "4.2.2"
-        wp-cli: "2.12.0"
+        terminus: "4.3.5"
+        wp-cli: "3.0.1"
 ---
 
 # Terminus WP-CLI
@@ -75,6 +75,8 @@ terminus remote:wp <site>.<env> -- <wp-cli-command>
 ```
 
 Everything after `--` is passed verbatim to WP-CLI on the remote environment.
+
+Pantheon picks the WP-CLI version, not you. Check it with `terminus remote:wp <site>.<env> -- --info` before relying on version-specific behavior. On WP-CLI 3.0+, `plugin update` and `theme update` skip plugins and themes that are VCS checkouts unless you pass `--include-vcs`. On 2.x they are updated.
 
 #### Environment notes
 

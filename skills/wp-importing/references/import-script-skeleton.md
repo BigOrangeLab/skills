@@ -341,9 +341,11 @@ wp acme-import run ./export.json | tee import.log
 
 For hosts where you cannot add a plugin file, or for something genuinely throwaway. Extra arguments after the filename arrive in `$args`.
 
+Pass them as plain words, not `--flags`. The `eval-file` synopsis only accepts positional `[<arg>...]` plus its own options, so `wp eval-file import.php --dry-run` fails with an unknown-parameter error. Use `wp eval-file import.php dry-run limit=10`.
+
 ```php
 <?php
-// import.php — run with: wp eval-file ./import.php --dry-run --limit=10
+// import.php — run with: wp eval-file ./import.php dry-run limit=10
 
 if ( ! defined( 'WP_IMPORTING' ) ) {
 	define( 'WP_IMPORTING', true );
@@ -351,12 +353,12 @@ if ( ! defined( 'WP_IMPORTING' ) ) {
 
 add_filter( 'pre_wp_mail', '__return_false' );
 
-$dry_run = in_array( '--dry-run', (array) $args, true );
+$dry_run = in_array( 'dry-run', (array) $args, true );
 $limit   = 0;
 
 foreach ( (array) $args as $arg ) {
-	if ( 0 === strpos( $arg, '--limit=' ) ) {
-		$limit = (int) substr( $arg, strlen( '--limit=' ) );
+	if ( 0 === strpos( $arg, 'limit=' ) ) {
+		$limit = (int) substr( $arg, strlen( 'limit=' ) );
 	}
 }
 

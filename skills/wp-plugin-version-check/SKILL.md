@@ -1,15 +1,15 @@
 ---
 name: wp-plugin-version-check
 description: "Use when setting up or maintaining automated plugin version tracking for a WordPress site. Sets up a GitHub Actions workflow that compares installed plugin versions against wordpress.org, GitHub releases, and premium vendor APIs, then opens a PR updating PLUGINS.md when versions change."
-compatibility: "WordPress sites with a GitHub repo, SSH access to production, and WP-CLI on the server. Requires PLUGINS.md with a Source column (see wp-production-git-adoption Phase 3)."
+compatibility: "WordPress sites with a GitHub repo, SSH access to production, and WP-CLI 2.x or 3.x on the server (use 3.0.1, not 3.0.0, if upgrading). Requires PLUGINS.md with a Source column (see wp-production-git-adoption Phase 3)."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-29"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        wp-cli: "2.11.0"
-        check-jsonschema: "0.29"
+        wp-cli: "3.0.1"
+        check-jsonschema: "0.40"
 ---
 
 # WordPress Plugin Version Check
@@ -92,6 +92,8 @@ Create `.github/plugin-versions-cache.json` with a `$schema` pointer and a `plug
 **What to omit from the cache:** first-party plugins (in-repo; git history is the reference) and host-managed mu-plugins (e.g. Kinsta's). Everything else — free, premium, GitHub-hosted — should have an entry.
 
 Validate the bootstrapped file before committing:
+
+`check-jsonschema` 0.40 needs Python 3.11+. On older Pythons, pin an older release.
 
 ```bash
 pip install check-jsonschema
@@ -292,6 +294,7 @@ The `source_badge(slug, source_type, vendor_url, github_repo)` function in the w
 - **`item_not_found` from an EDD endpoint** — the `item_name` doesn't match the vendor's registered product name exactly. Check the vendor's documentation or changelog. Some vendors use the full product title; others use a short slug.
 - **`check-jsonschema` fails on cache file** — the cache has an entry missing a required field, an invalid `source_type` enum value, or a `github` entry with no `github_repo`. Fix the offending entry before the workflow will proceed.
 - **WP-CLI scan returns no data** — SSH connection failed (wrong host/port/key) or `wp` binary not in PATH on the server. Test manually: `ssh -p PORT USER@HOST "wp --path=WP_PATH plugin list --format=json"`.
+- **Extra `must-use` rows after the server moves to WP-CLI 3.0** — 3.0 `plugin list` also lists mu-plugins that live in subfolders. The workflow only reads rows whose slug is already in the cache, so the extra rows are ignored. Add a cache entry if you want one tracked.
 - **PR is not created despite changes** — the `contents: write` and `pull-requests: write` permissions must be set at the workflow level. Check the workflow YAML.
 - **EDD call returns a version unauthenticated on first run, then stops** — the vendor may have tightened their API. Set the `license_secret` and re-run.
 - **`github_repo` tag/release format doesn't parse to a clean version** — some repos use `plugin-name-1.2.3` as their tag format instead of `v1.2.3` or `1.2.3`. The workflow strips a leading `v` by default. Set `github_tag_strip` in the cache entry to a different prefix string to strip (e.g. `"plugin-name-"`) — this field is defined in the schema.

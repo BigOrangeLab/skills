@@ -2,6 +2,8 @@
 
 Plugins maintained by Automattic under the Newspack umbrella that address specialized publisher needs beyond the core suite. These are not installed by default — activate only after confirming compatibility with your TAM and running against the approved-plugins process.
 
+These plugins live in their own GitHub repos. They are not part of the [newspack-workspace monorepo](https://github.com/Automattic/newspack-workspace), which holds the core suite since August 2026. Several of them are archived; check each repo's status before you install.
+
 ---
 
 ## Migration Utilities
@@ -20,6 +22,8 @@ Downloads images referenced in post content that are hosted on external domains 
 
 These three plugins extend WooCommerce Memberships and Teams for WooCommerce Memberships. All require WooCommerce Memberships to be configured first (which itself requires Newspack support-team involvement — see the [engagement reference](engagement.md#content-gating)).
 
+They apply only to sites still gating content with WooCommerce Memberships. Newspack's own **Access Control** gating system (being rolled out one site at a time) covers institutional access by IP range or email domain, group subscriptions, and one-time purchases with an access duration. On an Access Control site, use those built-in features instead.
+
 ### Newspack WooCommerce Memberships Auto-Archive
 
 _Repo: [newspack-woocomm-memberships-auto-archive](https://github.com/Automattic/newspack-woocomm-memberships-auto-archive)_
@@ -30,7 +34,7 @@ Keeps a post publicly accessible for a configurable number of days after publica
 
 ### Newspack Teams for WooCommerce Memberships — Access by IP
 
-_Repo: [newspack-teams-for-wc-memberships-access-by-ip](https://github.com/Automattic/newspack-teams-for-wc-memberships-access-by-ip)_
+_Repo: [newspack-teams-for-wc-memberships-access-by-ip](https://github.com/Automattic/newspack-teams-for-wc-memberships-access-by-ip) (archived)_
 
 Grants public access to Team Membership-gated content based on visitor IP address or IP range. Designed for institutional subscribers such as libraries, universities, or corporate accounts.
 
@@ -50,7 +54,7 @@ When a new user registers, automatically assigns them to corresponding WooCommer
 
 ### Newspack Election Kit
 
-_Repo: [newspack-electionkit](https://github.com/Automattic/newspack-electionkit)_
+_Repo: [newspack-electionkit](https://github.com/Automattic/newspack-electionkit) (archived since 2020)_
 
 A sample ballot tool generator and database manager for local elected officials. Allows publishers to build structured, searchable data about candidates, offices, and races for voter-guide editorial features.
 
@@ -118,4 +122,4 @@ _Repo: [newspack-style-4](https://github.com/Automattic/newspack-style-4)_
 
 An early attempt at converting one of the Newspack Style Pack designs into a standalone child theme. The repository notes it is an "initial pass" and it does not appear to be actively maintained.
 
-**Status:** Likely inactive. Check the commit history before using as a base. If building a custom Newspack child theme, prefer starting from the documented child theme approach against the active [newspack-theme](https://github.com/Automattic/newspack-theme) or [newspack-block-theme](https://github.com/Automattic/newspack-block-theme).
+**Status:** Likely inactive. Check the commit history before using as a base. If building a custom Newspack child theme, prefer starting from the documented child theme approach against the active [newspack-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-theme) or [newspack-block-theme](https://github.com/Automattic/newspack-workspace/tree/main/themes/newspack-block-theme).
