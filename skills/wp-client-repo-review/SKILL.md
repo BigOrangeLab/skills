@@ -5,12 +5,12 @@ compatibility: "WordPress plugins, themes, mu-plugins, and site repos. Requires 
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
-    written: "2026-05-22"
+    version: "1.2"
+    written: "2026-12-01"
     written_against:
         wordpress: "7.0"
-        phpcs: "3.7.2"
-        wpcs: "3.3.0"
+        phpcs: "3.13.6"
+        wpcs: "3.4.1"
 ---
 
 # WordPress Client Repo Review
@@ -41,6 +41,7 @@ Do NOT use as a substitute for running linting and standards tools — run those
     - Nonces and capability checks
     - REST API `permission_callback` coverage
     - File access, upload, and deserialization risks
+    - Vulnerable dev tooling that CI runs on contributor or fork PRs (for example WPCS < 3.4.1, PHPCS < 3.13.6)
     - Deprecated APIs and compatibility issues
     - Performance issues caused by repeated queries, autoload bloat, or unbounded hooks
 

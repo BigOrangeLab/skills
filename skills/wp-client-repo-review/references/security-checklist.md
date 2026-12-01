@@ -54,6 +54,15 @@ WordPress 7.0 introduced the Client-Side Abilities API, which lets blocks declar
 - `include`/`require` paths are not derived from user input
 - No use of `eval()` or `preg_replace` with `/e` modifier
 
+## Dev tooling that runs on untrusted code
+
+Check `composer.lock` (or `composer.json` constraints when there is no lockfile) and the CI workflows. Linters that run on pull requests from forks or outside contributors execute against code the client does not control.
+
+- `wp-coding-standards/wpcs` below 3.4.1: arbitrary code execution through `eval()` in the `WordPress.WP.EnqueuedResourceParameters` sniff, which the default `WordPress` ruleset includes ([GHSA-3pwp-g2mj-5p3v](https://github.com/WordPress/WordPress-Coding-Standards/security/advisories/GHSA-3pwp-g2mj-5p3v)). Fix: require `^3.4.1`.
+- `squizlabs/php_codesniffer` below 3.13.6, or 4.0.0 to 4.0.1: command injection through crafted filenames when the `gitblame`, `hgblame`, or `svnblame` report is used ([GHSA-hmqg-cxww-wqhq](https://github.com/PHPCSStandards/PHP_CodeSniffer/security/advisories/GHSA-hmqg-cxww-wqhq)). Only exploitable when a blame report is in use (`--report=gitblame` or a `<arg name="report" .../>` in the ruleset). Fix: require `^3.13.6` (WPCS 3.4.1 does not support PHPCS 4 yet).
+
+Rate these must-fix when CI lints PRs from forks or contributors, since a malicious PR can run commands on the runner and read its secrets. When only trusted developers run the tools locally, report them as follow-up cleanup.
+
 ## Deprecated APIs and compatibility issues
 
 - No calls to removed functions (check against target WordPress version)
