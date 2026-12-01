@@ -1,8 +1,8 @@
 # Google Ads REST API Reference
 
-Current recommended version: **v22** (minimum: v21 — v20 sunsets June 2026).
+Current recommended version: **v26** (latest; v26.2 released 2026-11-11). Oldest supported: **v23**, which sunsets February 2027. v24 sunsets May 2027, v25 August 2027, v26 November 2027. v22 sunset on 2026-10-07. See [sunset dates](https://developers.google.com/google-ads/api/docs/sunset-dates).
 
-Base URL: `https://googleads.googleapis.com/v22/`
+Base URL: `https://googleads.googleapis.com/v26/`
 
 ## Prerequisites
 
@@ -75,7 +75,7 @@ function adsHeaders(accessToken, developerToken, loginCustomerId = null) {
 // List accessible customer accounts
 async function listAccessibleCustomers(accessToken, developerToken) {
 	const res = await fetch(
-		"https://googleads.googleapis.com/v22/customers:listAccessibleCustomers",
+		"https://googleads.googleapis.com/v26/customers:listAccessibleCustomers",
 		{ headers: adsHeaders(accessToken, developerToken) },
 	);
 	return res.json(); // { resourceNames: ['customers/1234567890', ...] }
@@ -93,7 +93,7 @@ async function search(
 	loginCustomerId = null,
 ) {
 	const res = await fetch(
-		`https://googleads.googleapis.com/v22/customers/${customerId}/googleAds:search`,
+		`https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:search`,
 		{
 			method: "POST",
 			headers: adsHeaders(accessToken, developerToken, loginCustomerId),
@@ -159,16 +159,24 @@ Key data notes:
 
 ## Mutations (create/update/remove)
 
-Use the `googleAds:mutate` endpoint with an `operations` array:
+Use the `googleAds:mutate` endpoint with a `mutateOperations` array. Wrap each
+operation in a key for its resource type, such as `campaignOperation` or
+`campaignBudgetOperation`. `updateMask` sits next to `update`, not inside it.
 
 ```javascript
-async function mutate(customerId, operations, accessToken, developerToken) {
+async function mutate(
+	customerId,
+	mutateOperations,
+	accessToken,
+	developerToken,
+	loginCustomerId = null,
+) {
 	const res = await fetch(
-		`https://googleads.googleapis.com/v22/customers/${customerId}/googleAds:mutate`,
+		`https://googleads.googleapis.com/v26/customers/${customerId}/googleAds:mutate`,
 		{
 			method: "POST",
-			headers: adsHeaders(accessToken, developerToken),
-			body: JSON.stringify({ operations }),
+			headers: adsHeaders(accessToken, developerToken, loginCustomerId),
+			body: JSON.stringify({ mutateOperations }),
 		},
 	);
 	return res.json();
@@ -177,25 +185,33 @@ async function mutate(customerId, operations, accessToken, developerToken) {
 // Example: pause a campaign
 const operations = [
 	{
-		update: {
-			resourceName: `customers/${customerId}/campaigns/${campaignId}`,
-			status: "PAUSED",
+		campaignOperation: {
+			update: {
+				resourceName: `customers/${customerId}/campaigns/${campaignId}`,
+				status: "PAUSED",
+			},
+			updateMask: "status",
 		},
-		updateMask: "status",
 	},
 ];
 
 // Example: update campaign budget
 const budgetOperations = [
 	{
-		update: {
-			resourceName: `customers/${customerId}/campaignBudgets/${budgetId}`,
-			amountMicros: 50_000_000, // $50.00/day
+		campaignBudgetOperation: {
+			update: {
+				resourceName: `customers/${customerId}/campaignBudgets/${budgetId}`,
+				amountMicros: 50_000_000, // $50.00/day
+			},
+			updateMask: "amountMicros",
 		},
-		updateMask: "amountMicros",
 	},
 ];
 ```
+
+For one resource type, you can call its own service instead, such as
+`customers/{customer_id}/campaigns:mutate`. That body uses a plain `operations`
+array of `{ update, updateMask }` objects, with no `campaignOperation` wrapper.
 
 ## Resource name format
 
@@ -213,6 +229,6 @@ customers/{customer_id}/conversionActions/{conversion_action_id}
 ## Useful links
 
 - [Interactive GAQL Query Builder](https://developers.google.com/google-ads/api/docs/query/interactive-gaql-builder)
-- [API reference browser](https://developers.google.com/google-ads/api/reference/rpc/v22/overview)
+- [API reference browser](https://developers.google.com/google-ads/api/reference/rpc/v26/overview)
 - [Release notes](https://developers.google.com/google-ads/api/docs/release-notes)
 - [Google Ads MCP server](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server) — AI-assisted inspection
