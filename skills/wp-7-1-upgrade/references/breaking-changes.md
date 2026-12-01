@@ -440,6 +440,29 @@ add_action(
 - **Query Loop** gains an option to exclude the current post.
 - **"Show more comments"** is fixed for non-`comment` comment types.
 
+## 17. 7.1.x security releases that change behavior
+
+7.1.5 (18 November 2026) is the current 7.1 release; 7.1.0–7.1.4 are marked insecure. Most fixes in 7.1.4 and 7.1.5 only add escaping. These change behavior that code may rely on. The same fixes were backported to older branches and ship in 7.2.
+
+| Release | Change                                                                                                                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7.1.4   | Interactivity API bindings on `<object>` elements are restricted.                                                                                   |
+| 7.1.4   | Updating or deleting a note requires edit access to its post ([r64875](https://core.trac.wordpress.org/changeset/64875)).                           |
+| 7.1.4   | Customizer changesets can no longer be discovered by unauthenticated users.                                                                         |
+| 7.1.5   | `rest_api_loaded()` ignores `?rest_route=` when `WP_ADMIN` is defined, so `/wp-admin/…?rest_route=` no longer serves REST.                          |
+| 7.1.5   | `WP_Meta_Query` turns any `relation` other than `OR` into `AND`, including nested clauses. New `WP_Meta_Query::sanitize_relation()`.                |
+| 7.1.5   | `WP_Query` prepares `p`, `page_id`, `menu_order`, and `m`; an array passed to `p` or `page_id` now queries for 0 instead of dropping the condition. |
+| 7.1.5   | REST posts and templates reject an `author` who is not a member of the site (multisite).                                                            |
+| 7.1.5   | XML-RPC processes one pingback per request.                                                                                                         |
+
+```bash
+grep -rnE "rest_route=" --include="*.php" --include="*.js" .
+grep -rnE "['\"](p|page_id)['\"]\s*=>\s*(array|\[)" --include="*.php" .
+grep -rnE "['\"]relation['\"]\s*=>" --include="*.php" .
+```
+
+Sources: [7.1.4](https://wordpress.org/news/2026/10/wordpress-7-1-4/), [7.1.5](https://wordpress.org/news/2026/11/wordpress-7-1-5-release/). For the next leg, 7.1 → 7.2, use the `wp-7-2-upgrade` skill.
+
 ## What did NOT change
 
 Useful for scoping an upgrade — these were proposed for 7.1 and did not land:
