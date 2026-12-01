@@ -1,15 +1,15 @@
 ---
 name: local-wp-db
 description: "Use when querying or inspecting the database of a WordPress site running under Local by WPEngine (formerly Local by Flywheel) on macOS. Covers socket-based MySQL connection, site ID discovery, and WP-CLI availability."
-compatibility: "macOS. Requires Local by WPEngine running with the target site started. MySQL client must be installed (Homebrew: brew install mysql-client)."
+compatibility: "macOS. Local by WPEngine 6.x through 10.2 (socket path and sites.json unchanged). Requires Local running with the target site started. MySQL client must be installed (Homebrew: brew install mysql-client)."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-05-22"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
-        local-by-wpengine: "6.x"
-        mysql: "8.0"
+        local-by-wpengine: "10.2.0"
+        mysql: "8.4"
 ---
 
 # Local by WPEngine — Database Access
@@ -29,6 +29,8 @@ Do NOT use for production or staging databases. For Pantheon-hosted sites, use `
 - **Local site name or slug** — the name shown in the Local UI, or the directory name under `~/Local Sites/`
 - **Local must be running** with the target site started (green status in the Local UI)
 - **MySQL client** — `mysql` on `$PATH` (`brew install mysql-client` if missing; add `/opt/homebrew/opt/mysql-client/bin` to `$PATH`)
+
+Local 10.2 ships MySQL 8.0.35 and 8.4.0, plus MariaDB 10.4, 10.6, and 10.11, as per-site database engines. Check a site's engine under `services` in its `sites.json` entry. The socket path below was re-checked for MySQL 8.0 and 8.4 sites only.
 
 ## Procedure
 
@@ -120,6 +122,15 @@ wp --path="$HOME/Local Sites/<site-slug>/app/public" option get siteurl
 
 WP-CLI is often not on the shell path in non-interactive environments. Fall back to the socket approach above if `wp: command not found`.
 
+Local 10.2 also bundles an optional `localwp` CLI. When Local installs it, it lives in `~/Library/Application Support/Local/bin` and Local adds that folder to your shell profile. It runs WP-CLI with the site's own PHP and database:
+
+```bash
+localwp cli <site> -- db query "SELECT NOW();"   # the -- separator is required
+localwp info <site>
+```
+
+If `localwp` is not on `$PATH`, it hasn't been installed; use the socket approach.
+
 ## Verification
 
 - `SELECT NOW();` returns the current timestamp without error
@@ -143,6 +154,9 @@ WP-CLI is often not on the shell path in non-interactive environments. Fall back
 **`Error establishing a database connection` in the browser**
 — The Local site stopped. Start it in the Local UI; the socket file will reappear once the site is running.
 
+**PHP notices or warnings appear on a WordPress 7.2+ site**
+— WordPress 7.2 turns `WP_DEBUG` on by default when `WP_ENVIRONMENT_TYPE` is `local`. Local's `wp-config.php` sets that type but also defines `WP_DEBUG` as `false`, so stock sites are unaffected. A site whose `WP_DEBUG` define was removed will print notices.
+
 **Socket path changed after reinstalling Local or recreating the site**
 — The site ID embedded in the path may have changed. Re-run the `sites.json` search (step 1) to get the new ID.
 
@@ -150,4 +164,4 @@ WP-CLI is often not on the shell path in non-interactive environments. Fall back
 
 - If `sites.json` does not contain the expected site, open Local and confirm the site appears in its sidebar — it may not have been imported yet.
 - If Local is running but the socket never appears, try stopping and restarting the site from the Local UI; the MySQL container sometimes needs a fresh start after a macOS sleep/wake cycle.
-- For persistent MySQL container failures, check Local's log at `~/Library/Logs/local-by-flywheel.log` or via Local → Help → View Logs.
+- For persistent MySQL container failures, check Local's log at `~/Library/Logs/local-lightning.log` (more detail in `local-lightning-verbose.log`), or via Local → Help → View Logs. Older Local releases wrote `~/Library/Logs/local-by-flywheel.log`.
