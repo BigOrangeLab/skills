@@ -16,6 +16,18 @@ If ten items take 12 seconds, 5,000 items is roughly 100 minutes — which is lo
 
 Long loops exhaust memory because object caches grow with every `get_post()`, `get_term()`, and `get_user_by()` call.
 
+**WP-CLI 3.0+ respects PHP's `memory_limit`.** WP-CLI 2.x forced `memory_limit=-1` once WordPress loaded, so imports rarely hit a ceiling. On 3.0+ the CLI `php.ini` value applies. Raise it for long runs:
+
+```bash
+# Phar install (the usual case)
+php -d memory_limit=1G "$(command -v wp)" acme-import run ./export.json
+
+# Composer or git install only: the bin/wp launcher reads WP_CLI_PHP_ARGS
+WP_CLI_PHP_ARGS='-d memory_limit=1G' wp acme-import run ./export.json
+```
+
+Raising the limit does not replace the cleanup below. It only buys headroom.
+
 ```php
 // Every 100 iterations:
 if ( function_exists( 'vip_inmemory_cleanup' ) ) {

@@ -1,15 +1,15 @@
 ---
 name: wp-importing
 description: "Use when building a custom, one-off migration that pulls content from an external source — a headless CMS export, legacy database, CSV/JSON dump, scraped archive, or another WordPress site — into WordPress. Covers profiling the source data, mapping it onto post types/taxonomies/meta/users, writing an idempotent resumable import script, WP_IMPORTING and side-effect suppression, dry runs, throttling, media handling, the production run, and post-import verification."
-compatibility: "WordPress 5.9+ with WP-CLI 2.x to run the import (`wp eval-file` or a custom `WP_CLI_Command`). PHP 7.4+. Assumes a local or staging environment to rehearse on; production instructions cover both SSH and non-SSH hosts."
+compatibility: "WordPress 5.9+ with WP-CLI 2.x or 3.x to run the import (`wp eval-file` or a custom `WP_CLI_Command`). PHP 7.4+. Assumes a local or staging environment to rehearse on; production instructions cover both SSH and non-SSH hosts."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
-    written: "2026-08-25"
+    version: "1.1"
+    written: "2026-12-01"
     written_against:
         wordpress: "7.1"
-        wp-cli: "2.12.0"
+        wp-cli: "3.0.1"
 ---
 
 # WordPress Custom Data Importing
@@ -148,8 +148,10 @@ Full runbook in `references/production-runbook.md`. The non-negotiable order:
 6. Full run inside `screen`/`tmux`, output piped through `tee` to a log file you keep.
 
 ```bash
-wp eval-file ./import.php --dry-run | tee import-dryrun.log
+wp eval-file ./import.php dry-run | tee import-dryrun.log
 ```
+
+`wp eval-file` rejects unknown `--flags`, so the eval-file shape takes plain positional words (`dry-run`, `limit=10`) instead. A custom command (`wp acme-import run … --dry-run`) takes real flags.
 
 ### Phase 8: Verify and clean up
 
@@ -170,7 +172,7 @@ The import is done when all of the following are true:
 wp post list --post_type=<type> --post_status=any --format=count
 
 # Re-running the importer changes nothing (idempotency holds).
-wp eval-file ./import.php --dry-run | grep -ci 'would create'   # expect 0
+wp eval-file ./import.php dry-run | grep -ci 'would create'   # expect 0
 
 # No orphaned drafts or auto-drafts left behind.
 wp post list --post_type=<type> --post_status=auto-draft --format=count  # expect 0
