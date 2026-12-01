@@ -57,7 +57,7 @@ Push depth into `references/*.md`; keep `SKILL.md` concise.
 ## Working in this repo
 
 - To scaffold a new skill: `node vendor/wordpress/shared/scripts/scaffold-skill.mjs <name>`
-- To validate skills: `node vendor/wordpress/eval/harness/run.mjs`
+- To validate skills: `npm run validate` (`.github/scripts/validate-skills.mjs`: frontmatter, required sections in order, relative links). Don't use `vendor/wordpress/eval/harness/run.mjs` here; it enforces upstream's WordPress 6.9 + PHP 7.2.24 contract, which this repo's skills don't follow.
 - Submodule branch is `trunk` — run `git submodule update --remote vendor/wordpress` to pull upstream changes
 
 ## Linting
