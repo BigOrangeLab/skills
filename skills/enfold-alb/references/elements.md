@@ -85,11 +85,26 @@ Structure. Several are full-width-only and cannot be nested inside a column.
 | `av_comments_list`    | Comments               | self    |
 | `av_social_share`     | Social Buttons         | self    |
 | `av_submenu`          | Fullwidth Sub Menu     | wraps   |
-| _unverified_          | List Menu (8.0+)       | —       |
+| `av_list_menu`        | List Menu (8.0+)       | wraps   |
 | `av_sidebar`          | Widget Area            | self    |
 | `avia_sc_search`      | Search                 | self    |
 
-**List Menu (Enfold 8.0+).** Shows a WordPress menu or a custom list of links, vertically or horizontally. Unlike Fullwidth Sub Menu, it can sit inside a column. Its shortcode tag is not in the public changelog or docs. Before writing it by hand, read the tag from the element's PHP (`shortcode_insert_button()` in its folder under `avia-shortcodes/`), or add one in the builder and read it back in debug mode. Docs: `https://kriesi.at/documentation/enfold/list-menu/`.
+**List Menu (Enfold 8.0+).** Shows a WordPress menu or a custom list of links, vertically or horizontally. Unlike Fullwidth Sub Menu, it can sit inside a column. Tag `av_list_menu`; custom entries are nested `av_list_menu_item` shortcodes (class `avia_sc_list_menu`, `list_menu/list_menu.php`; checked against Enfold 8.1 source).
+
+- `which_menu`: empty uses an existing menu; `custom` uses the nested items.
+- `menu`: the `nav_menu` term ID (not its name or slug), used when `which_menu` is empty. Mega menus are not supported.
+- `direction`: `vertical` (default) or `horizontal`. `alignment`: `left` (default), `center`, or `right`.
+- Styling: `link_padding`, `link_color`, `link_color_hover`, `link_bg`, `link_bg_hover`, `text_transform`, `text_decoration`, `text_decoration_hover`, `letter_spacing`.
+- `av_list_menu_item`: `title`, `link`, `linktarget`. `link` uses Enfold's link-picker format, a type and a value joined by a comma, such as `manually,https://example.com` (`single` and `taxonomy` types also exist); empty means no link.
+
+```text
+[av_list_menu which_menu='custom' direction='horizontal' alignment='center']
+[av_list_menu_item title='Pricing' link='manually,https://example.com/pricing/' linktarget='']
+[av_list_menu_item title='Contact' link='manually,https://example.com/contact/' linktarget='']
+[/av_list_menu]
+```
+
+Docs: `https://kriesi.at/documentation/enfold/list-menu/`.
 
 ## Media Elements
 

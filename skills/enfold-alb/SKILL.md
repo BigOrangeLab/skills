@@ -5,7 +5,7 @@ compatibility: "Enfold 7.x and 8.x (checked against 8.3.2; element catalog extra
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
+    version: "1.2"
     written: "2026-12-01"
     written_against:
         enfold: "8.3.2"
@@ -82,7 +82,7 @@ Follow the grammar and nesting rules in [references/elements.md](references/elem
 - The **first column in a row** carries the bare `first` attribute; the last carries `last`.
 - Every element gets a unique `av_uid='av-xxxxx'`. Duplicates are repaired on save, but generate distinct values when writing content yourself.
 
-**Builder UI by version.** Enfold 8.0 moved the element panel from the top toolbar into a searchable, resizable sidebar with collapsible sections. _Enfold → Layout Builder → Position Of The Element Panel_ switches back to the 7.x toolbar. 8.0 also added the **List Menu** element (a menu or link list that can sit inside a column). Its shortcode tag is not documented publicly; read it from the theme before writing it by hand.
+**Builder UI by version.** Enfold 8.0 moved the element panel from the top toolbar into a searchable, resizable sidebar with collapsible sections. _Enfold → Layout Builder → Position Of The Element Panel_ switches back to the 7.x toolbar. 8.0 also added the **List Menu** element (a menu or link list that can sit inside a column). Its tag is `av_list_menu` with nested `av_list_menu_item` entries; see [references/elements.md](references/elements.md).
 
 ### 4. Reuse layouts instead of rebuilding them
 
