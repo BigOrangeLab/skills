@@ -5,7 +5,7 @@ compatibility: "Pantheon-hosted WordPress sites. Requires Terminus ≥4, PHP 8.2
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.2"
+    version: "1.3"
     written: "2026-12-01"
     written_against:
         terminus: "4.3.5"
@@ -80,12 +80,12 @@ Pantheon picks the WP-CLI version, not you. Check it with `terminus remote:wp <s
 
 #### Environment notes
 
-| `<env>`    | Pantheon environment | Notes                                                       |
-| ---------- | -------------------- | ----------------------------------------------------------- |
-| `dev`      | Development          | File writes allowed; safe for testing                       |
-| `test`     | Staging              | `DISALLOW_FILE_MODS=true`; no UI installs, but WP-CLI works |
-| `live`     | Production           | `DISALLOW_FILE_MODS=true`; proceed carefully                |
-| `<branch>` | Multidev             | Any multidev by its branch name                             |
+| `<env>`    | Pantheon environment | Notes                                                   |
+| ---------- | -------------------- | ------------------------------------------------------- |
+| `dev`      | Development          | Code is writable only in SFTP mode; install/update here |
+| `test`     | Staging              | Code is read-only; DB-only WP-CLI commands work         |
+| `live`     | Production           | Code is read-only; DB-only WP-CLI commands work         |
+| `<branch>` | Multidev             | Like dev: writable in SFTP mode                         |
 
 For common command patterns, see [references/commands.md](references/commands.md).
 For Pantheon-specific WP-CLI commands (page cache, sessions), see [references/pantheon-specific.md](references/pantheon-specific.md).
@@ -119,8 +119,8 @@ Pass `--yes` to both Terminus (before `--`) and WP-CLI (after `--`) to suppress 
 **`Command not found: terminus`**
 — Terminus not installed or not on `$PATH`. See [references/installation.md](references/installation.md).
 
-**`DISALLOW_FILE_MODS` error from WordPress**
-— Plugin/theme install or update via WordPress's built-in mechanisms is blocked on test/live. Use `terminus remote:wp` — WP-CLI bypasses this restriction.
+**`DISALLOW_FILE_MODS` error, or a plugin/theme/core install or update fails on test or live**
+— Test and live have a read-only codebase, and Pantheon also sets `DISALLOW_FILE_MODS` there. WP-CLI can't get around either. Make code changes on dev (or a multidev) in SFTP mode, commit them with `terminus env:commit`, and deploy with `terminus env:deploy`. See "Install or update plugins, themes, and core" in [references/commands.md](references/commands.md). Database-only commands, such as `plugin activate`, `option update`, `cache flush` and `search-replace`, still work on test and live.
 
 **Authentication expired**
 — Run `terminus auth:login --email=<you@example.com>` to re-authenticate.
