@@ -48,7 +48,7 @@ Place on the confirmation/thank-you page, or fire on form submit / button click:
 </script>
 ```
 
-`send_to` combines the Conversion ID and label from Google Ads > Goals > Conversions > Edit > Tag setup.
+`send_to` combines the Conversion ID and label from the conversion action's tag setup (Google Ads > **Goals > Summary**, then select the conversion action).
 
 ## Dynamic remarketing event parameters
 

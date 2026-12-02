@@ -164,7 +164,7 @@ ORDER BY campaign.name, segments.device
 ## Parsing results in JavaScript
 
 ```javascript
-const results = await search(customerId, query, accessToken, developerToken);
+const results = await search(customerId, query, accessToken);
 
 const rows = results.map((row) => ({
 	campaignName: row.campaign?.name,

@@ -5,7 +5,7 @@ compatibility: "Any website with JavaScript. Google Ads REST API examples need N
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
+    version: "1.2"
     written: "2026-12-01"
     written_against:
         google_ads_api: "v26"
@@ -35,14 +35,13 @@ Do **not** use the Google Ads REST API for in-page tagging — that's `gtag.js`.
 
 **For in-page gtag.js:**
 
-- Google tag ID (`G-XXXXXXXX` for GA4 or `GT-XXXXXXXX` for the Google tag) — found in Google Ads > Goals > Conversions or Google Tag Manager
+- Google tag ID (`G-XXXXXXXX` for GA4 or `GT-XXXXXXXX` for the Google tag) — found in the conversion action's tag setup (Google Ads > Goals > Summary, then select the action) or Google Tag Manager
 - Conversion ID + label (`AW-XXXXXXXXX/LABEL`) — from each conversion action in Google Ads
 - Consent framework decision (are users in EEA/UK?)
 
 **For Google Ads REST API:**
 
-- **Developer token** — obtained from Google Ads manager account (MCC) > API Center
-- **OAuth 2.0 credentials** — client ID + secret from Google Cloud Console (project with Google Ads API enabled)
+- **OAuth 2.0 credentials** — client ID + secret from Google Cloud Console (project with Google Ads API enabled). API access levels (Test, Explorer, Basic, Standard) now belong to this Cloud project; developer tokens were sunset on 9 September 2026 (see [references/rest-api.md](references/rest-api.md#api-access-developer-tokens-were-sunset-9-september-2026))
 - **Customer ID** — the 10-digit Google Ads account ID (dashes stripped: `1234567890`)
 - **Login customer ID** — if operating through a manager (MCC) account
 
@@ -111,7 +110,7 @@ gtag("event", "conversion", {
 });
 ```
 
-Enable enhanced conversions first in Google Ads: Goals > Conversions > Settings > Enhanced conversions > Turn on.
+Enable enhanced conversions first in Google Ads: **Goals > Settings**, expand **Enhanced conversions**, check **Turn on enhanced conversions**, and accept the customer data terms.
 
 **5. Consent Mode v2** (required for EEA/UK):
 
@@ -151,7 +150,6 @@ See [references/rest-api.md](references/rest-api.md) for detailed auth flow and 
 
 ```text
 Authorization: Bearer ACCESS_TOKEN
-developer-token: DEVELOPER_TOKEN
 login-customer-id: MCC_CUSTOMER_ID   (only when operating through a manager account)
 ```
 
@@ -199,7 +197,6 @@ const res = await fetch(
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${accessToken}`,
-			"developer-token": developerToken,
 			"Content-Type": "application/json",
 		},
 		body: JSON.stringify({ query }),
@@ -216,12 +213,12 @@ See [references/gaql.md](references/gaql.md) for more query patterns and the GAQ
 **gtag.js:**
 
 - Install [Google Tag Assistant](https://tagassistant.google.com/) browser extension and confirm the tag ID fires on every page.
-- In Google Ads: Goals > Conversions — status should move from "Unverified" to "Recording" within 24–48 hours after a real test conversion.
+- In Google Ads: **Goals > Summary**, in the conversion action's Status column. It should move from "Unverified" to "Recording" within 24–48 hours after a real test conversion.
 - Use browser DevTools Network tab, filter by `googletagmanager.com`, and confirm conversion pings after test actions.
 
 **REST API:**
 
-- Start with a test manager account (developer token works immediately against test accounts with no approval needed).
+- Start against a test account. Enabling the API on the Cloud project gives Test access (test accounts only) with no approval. Apply for Explorer access on the Google Ads API Overview page before calling production accounts.
 - Call `GET https://googleads.googleapis.com/v26/customers:listAccessibleCustomers` to confirm auth is working before making mutations.
 - All costs returned as `cost_micros` — divide by `1_000_000` for the currency amount.
 
@@ -230,7 +227,8 @@ See [references/gaql.md](references/gaql.md) for more query patterns and the GAQ
 - **Tag fires but conversions stay "Unverified"** — event snippet is not on the right page, or conversion is blocked by Consent Mode `denied` state. Check Tag Assistant.
 - **Enhanced conversions not matching** — ensure `gtag('set', 'user_data', ...)` fires _before_ the conversion event on the same page load.
 - **API returns 401** — access token expired (valid for 1 hour); exchange refresh token for a new one.
-- **API returns 403 `DEVELOPER_TOKEN_NOT_APPROVED`** — developer token is in test mode; it only works against test accounts until approved. Apply for Basic access in Google Ads > API Center.
+- **`AuthorizationError.CLOUD_PROJECT_NOT_APPROVED_FOR_PRODUCTION`** (v25+; v24 and older return `ACTION_NOT_PERMITTED`) — the Cloud project that owns your OAuth client only has Test access. Apply for Explorer access on the Google Ads API Overview page in Cloud Console. Don't apply in the API Center; it no longer processes applications.
+- **`DEVELOPER_TOKEN_NOT_APPROVED` in old notes or code** — that check went away with developer tokens on 9 September 2026. A `developer-token` header is ignored now; access comes from the Cloud project.
 - **API calls fail on v22 or older** — those versions are sunset. Update the URL path to `v26`. Check the [release notes](https://developers.google.com/google-ads/api/docs/release-notes) for removed fields when you jump versions. For example, v26 removed `customer.conversion_tracking_setting.enhanced_conversions_for_leads_enabled`; read `customer.conversion_tracking_setting.enablement_setting` instead.
 - **`login-customer-id` errors** — include this header only when the authenticating user is an MCC manager; omit it for direct account access.
 - **Consent Mode blocking conversions** — expected in EEA/UK without consent; Google models conversions from consented users. Confirm Consent Mode V2 (not V1) is implemented.
@@ -240,5 +238,5 @@ See [references/gaql.md](references/gaql.md) for more query patterns and the GAQ
 - GAQL syntax: use the [Interactive Query Builder](https://developers.google.com/google-ads/api/docs/query/interactive-gaql-builder)
 - API changelog / field removals per version: [Release notes](https://developers.google.com/google-ads/api/docs/release-notes)
 - Tag debugger: [tagassistant.google.com](https://tagassistant.google.com)
-- Developer token approval process: Google Ads > Tools > API Center
+- API access levels and applications: the Google Ads API Overview page in Google Cloud Console ([developer token sunset FAQ](https://developers.google.com/google-ads/api/docs/api-policy/developer-token))
 - Google Ads MCP server for AI-assisted campaign inspection: [MCP server guide](https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server)
