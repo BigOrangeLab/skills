@@ -5,7 +5,7 @@ compatibility: "WordPress 7.1 (released August 2026) through 7.1.5, Gutenberg 23
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
+    version: "1.2"
     written: "2026-12-01"
     written_against:
         wordpress: "7.1.5"
@@ -70,7 +70,7 @@ Work in this order. Steps 1–3 are compatibility (things that break); steps 4�
 
     Same reference: [references/breaking-changes.md](references/breaking-changes.md).
 
-    Also check the 7.1.4 and 7.1.5 security releases, which changed `?rest_route=` handling, `WP_Meta_Query` relations, array `p` / `page_id` queries, and REST author checks ([breaking-changes.md §17](references/breaking-changes.md#17-71x-security-releases-that-change-behavior)). Target 7.1.5, the current 7.1 release.
+    Also check the 7.1.4 and 7.1.5 security releases, which changed `?rest_route=` handling, `WP_Meta_Query` relations, array `p` / `page_id` queries, and REST author checks; the audit script flags the greppable ones ([breaking-changes.md §17](references/breaking-changes.md#17-71x-security-releases-that-change-behavior)). Target 7.1.5, the current 7.1 release.
 
 4. **Verify the things a grep cannot reach.** Load the editor on 7.1 and check, in this order: the block canvas renders and blocks are selectable; custom inspector controls appear and persist values; admin bar nodes appear correctly in the Site Editor (the toolbar is now persistent there); list table row actions and bulk selection still work; media uploads complete.
 
