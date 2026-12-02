@@ -24,6 +24,14 @@ Use this skill when:
 
 Do NOT use before PLUGINS.md is set up — the workflow reads from it and the cache, both of which must exist. Run `wp-production-git-adoption` first if the site is not yet in version control.
 
+## Inputs required
+
+- A GitHub repo for the site with Actions enabled, and `gh` authenticated locally to set variables and secrets.
+- `PLUGINS.md` with Source and License columns (from `wp-production-git-adoption` Phase 3).
+- SSH access to production with WP-CLI 2.x or 3.x on the server: host, port, user, the WordPress root path, and a private key for the `DEPLOY_SSH_KEY` secret (the same key the drift-detection workflow uses).
+- Optional: license keys for premium plugins whose update API needs one, stored as GitHub secrets (see Phase 3).
+- Optional: a `BASE_BRANCH` if automated PRs should target a staging branch instead of `trunk`.
+
 ## Outputs
 
 - `.github/plugin-versions-cache.json` — machine-readable version store; one entry per tracked plugin.

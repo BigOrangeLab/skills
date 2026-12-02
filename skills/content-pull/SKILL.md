@@ -334,3 +334,9 @@ head -8 site-content/post/hello-world.md
 ## Rate limiting
 
 Default delay is 500ms between every request. For local/dev sites pass `--delay 0`. For production sites under load, use `--delay 1000` or higher to be courteous. The delay applies between pagination pages within a post type AND between post types.
+
+## Escalation
+
+- If `/wp-json/` is blocked by a security plugin or host WAF and the site owner can't allowlist your IP or user agent, fall back to the site's export (Tools → Export, or `wp export` over SSH) and convert the WXR file instead.
+- If content is behind a paywall or membership plugin, public REST responses may contain only teasers. Ask for an Application Password for a user who can read the full content, rather than scraping rendered pages.
+- If the site returns HTTP 429 or 503 under the default delay, raise `--delay` and rerun, limiting `--types` to what failed (a rerun fetches everything again and overwrites earlier files). If it keeps happening, ask the host or site owner for a window or an allowlist before retrying.
