@@ -1,11 +1,11 @@
 ---
 name: wp-production-git-adoption
 description: "Use when connecting an existing WordPress production site to a GitHub repository for the first time — or re-aligning a local snapshot of production to its remote after the two have diverged. Covers remote detection, git root pattern identification, safe index alignment without overwriting files, PLUGINS.md inventory generation, ignore rules, divergence review, and optionally backdated commits from file timestamps."
-compatibility: "WordPress sites on any host (Kinsta, WP Engine, Pantheon, etc.) with SSH access. Requires gh CLI locally, and WP-CLI available on the production server."
+compatibility: "WordPress sites on any host (Kinsta, WP Engine, Pantheon, etc.) with SSH access. Requires git 2.28+ (for `git init -b`) and gh CLI locally, and WP-CLI available on the production server. Every other git command used predates 2.0, so `written_against` is the version last tested, not a minimum."
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.1"
+    version: "1.2"
     written: "2026-12-01"
     written_against:
         git: "2.49.0"
