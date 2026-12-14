@@ -34,7 +34,7 @@ Run every script against the temporary host the day before. Note what fails and 
 
     Take a second backup after the rewrite too. Restoring to "after the rewrite" is the more useful point if something later goes wrong.
 
-4. **DNS switch.** Usually the client, at the registrar, with you on a call or screen-share. Change the apex A records and the `www` CNAME (and the other zones') to the values from the host portal. Leave MX, SPF and verification TXT records alone.
+4. **DNS switch.** Usually the client, at the registrar, with you on a call or screen-share. Change the apex A records and the `www` CNAME (and the other zones') to the values from the host portal. Remove or replace any AAAA records still pointing at the old host. Leave MX, SPF and verification TXT records alone.
 5. **Wait for DNS and certificates.** `cutover.sh check` in a loop. Certificates are issued only after DNS resolves to the host, so expect 5-30 minutes per name. Set the primary domain in the portal once the primary's certificate is active.
 6. **Rewrite the stored host.**
 
@@ -46,7 +46,8 @@ Run every script against the temporary host the day before. Note what fails and 
     If the count is near zero, the portal's primary-domain switch has probably already done it. Check `siteurl`, `home` and a sample of post content before running anything. Some rows mention the temporary host without being links (email logs, plugin health caches). Leave them.
 
 7. **Finish.** SEO plugin reindex (`wp yoast index --reindex --skip-confirmation`), `wp cache flush`, the host's page cache flush (`wp page-cache flush` on WP Engine), and the edge/CDN purge in the portal.
-8. **Force HTTPS** once every certificate is active: in the portal for wp-admin and login, and in the redirect plugin's settings. Check that edge redirect rules written earlier don't emit `http://` targets. If they do, the chain recovers to https through WordPress with an extra hop, but direct file links can end on http. Recreate those rules with https targets, or ask the host.
+8. **Back up again.** A second export after the rewrite and flushes, named so it's clearly post-cutover. It's the better restore point for anything that goes wrong later in the week.
+9. **Force HTTPS** once every certificate is active: in the portal for wp-admin and login, and in the redirect plugin's settings. Check that edge redirect rules written earlier don't emit `http://` targets. If they do, the chain recovers to https through WordPress with an extra hop, but direct file links can end on http. Recreate those rules with https targets, or ask the host. Don't turn on HSTS tonight: see [post-launch.md](post-launch.md#after-the-first-week).
 
 ## If it goes wrong
 

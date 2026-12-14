@@ -21,11 +21,16 @@ Keep it current as facts change. A runbook that says "not run yet" at the bottom
 for d in example.org www.example.org example.com www.example.com; do
   echo "== $d"; dig +short "$d"; dig +short CNAME "$d"
 done
+for d in example.org www.example.org; do echo "== $d AAAA"; dig +short AAAA "$d"; done
+dig +short CAA example.org
 dig +short MX example.org; dig +short TXT example.org; dig +short TXT _dmarc.example.org
 dig example.org | grep -A1 'ANSWER SECTION'     # TTL
 ```
 
-Record per name: current target, TTL, and its role after launch (primary, or redirect to primary). Ask for the TTL to be lowered to 300-900 s a few days ahead if it's longer. Note each zone separately. Clients often have the `.com`, `.net` and `.org` in separate zones, each needing its own edits.
+Record per name: current target, TTL, and its role after launch (primary, or redirect to primary).
+
+- **AAAA (IPv6) records** pointing at the old host must be removed or replaced at cutover, along with the A records. Left behind, they send IPv6 visitors to the old site, and the new host's certificate validation can fail or flap.
+- **CAA records** limit which certificate authorities may issue for the domain. If one exists and doesn't allow the new host's CA (often Let's Encrypt), certificates won't issue on the night. Add the CA beforehand. Ask for the TTL to be lowered to 300-900 s a few days ahead if it's longer. Note each zone separately. Clients often have the `.com`, `.net` and `.org` in separate zones, each needing its own edits.
 
 Write down the old site's DNS values. They are the rollback.
 
@@ -48,6 +53,21 @@ wp user application-password list <user>   # who calls the API, and by which hos
 
 Also check feeds and webhooks pointing at the site, any external service that whitelists the temporary host, and PDFs or emails that build absolute URLs to theme assets.
 
+### Integrations tied to a domain
+
+These break quietly after a host change, and each lives in someone else's dashboard, so list them with an owner:
+
+- **API keys restricted by referrer or domain**: Google Maps and Places, reCAPTCHA, hCaptcha, Turnstile, font services.
+- **OAuth redirect URIs**: social login, Google, Microsoft or Salesforce apps, CRM connectors.
+- **Callback and webhook URLs registered elsewhere**: payment gateways (Stripe, PayPal, Authorize.net), CRMs, form-to-CRM bridges, the email service's bounce and unsubscribe webhooks.
+- **Licences activated per domain**: ACF Pro, Gravity Forms, Yoast Premium, WP Mail SMTP, WP Rocket and the like. Some deactivate when they see a new host. Have the licence keys to hand.
+- **Analytics and tag manager**: the property's domain or host filters, conversion goals that match on URL, the consent banner's allowed domains, and cross-domain tracking. Confirm tags fire on the real domain on launch night.
+- **The client's allow-lists for the site**: firewalls or intranets that allow the old host's IP addresses.
+
+### Caching versus logged-in and per-user features
+
+The real domain usually comes with an edge page cache the temporary host may not have used. Anything that embeds a nonce, per-user content or a form token in a cacheable page works on the temporary host and fails for visitors once cached. Search, filters, AJAX endpoints, and forms on public pages are the usual victims. Before launch, test those features logged out on a cached response (request the page twice, then check the cache headers). Prefer endpoints that need no nonce for public, read-only actions, or exclude the page from caching.
+
 ### Email
 
 - Which address does WordPress send from (`wp_mail_from`), and which do form notifications send to (`admin_email`, each form's notification "To")?
@@ -59,6 +79,11 @@ Also check feeds and webhooks pointing at the site, any external service that wh
 
 - `blog_public` must be `1` on the new site.
 - Temporary hosts often serve their own `Disallow: /` robots.txt. That's fine before launch; check the real domain serves WordPress's after.
+- Decide what the temporary host does **after** launch. It keeps serving the whole site, which is duplicate content for search engines and a second login surface. Choose: redirect it to the primary (keep wp-admin reachable for rollback if you need it), or leave it with the host's `Disallow: /` and noindex.
+
+### Password reset through the client's mail filter
+
+Before launch, send a password reset (or any email with a link) to an address on the client's own mail system, and ask them to click it. Corporate filters (EdgePilot, Microsoft Safe Links, Mimecast, Proofpoint) rewrite links, and templates that wrap URLs in `<angle brackets>` break under them. Finding this before launch beats finding it when staff can't log in on day one. See [post-launch.md](post-launch.md#links-broken-by-mail-scanners).
 
 ## Redirects
 
@@ -68,7 +93,9 @@ Also check feeds and webhooks pointing at the site, any external service that wh
 4. **Pages still in draft**: target `/?p=ID`. It 404s until publish, then lands correctly. A slug-based target can loop once the draft is published at the old path.
 5. **Files**: copy every file the old site served and the migration didn't import (into `uploads/<old-platform>-legacy/`, keeping the path), then add edge or server rules from the old file paths. Test file names with spaces and non-ASCII characters.
 6. **Old member and record pages** that have no equivalent: send them to the nearest search or listing page with a 302, not a 301, if the destination might change.
-7. Publish the map for the client to review. They will know which "retired" pages actually matter.
+7. **Old admin, login and feed URLs**: staff bookmarks (Drupal `/user/login`, `/user/password`, `/admin`, `/node/add`) and feed paths with subscribers (`/rss.xml`, `/feed/…`) should redirect to the WordPress equivalents (`/wp-login.php`, the lost-password page, `/wp-admin/`, `/feed/`).
+8. **Case and trailing slashes**: Drupal and some other platforms treat paths case-insensitively, and WordPress redirect rules usually don't. Check the traffic data for mixed-case variants of the top paths, and use case-insensitive matching where the plugin offers it. Check `/path` and `/path/` both land.
+9. Publish the map for the client to review. They will know which "retired" pages actually matter.
 
 Run the redirect checks against the temporary host now (see `postcheck` in [cutover-night.md](cutover-night.md)), so launch night only re-runs them.
 
@@ -85,6 +112,14 @@ Run the redirect checks against the temporary host now (see `postcheck` in [cuto
 - A read-only module is a stronger freeze but usually needs a code deploy. Maintenance mode takes the old site offline for visitors before DNS has moved: don't use it.
 - Staff can't be frozen this way. Agree with them in writing that they stop editing.
 - After freezing, check for writes since the last export (new nodes, revisions, users, files, logins). If there are none, the catch-up import can be skipped. Record that you checked.
+
+## Scheduled jobs
+
+List the site's cron events (`wp cron event list`), and check how the new host runs WP-Cron (real cron, alternate cron, or `DISABLE_WP_CRON` with a system job). Note jobs that call external services, send email, or build URLs from the host. They should keep working at cutover, and none should run against half-rewritten data mid-cutover. Pause any that would (bulk email, syncs) for the night.
+
+## Domain-dependent security settings
+
+Firewall and security plugins often store paths and hosts: Wordfence's firewall optimisation (`auto_prepend_file` and the `.user.ini` path), a custom login URL, rate limits keyed to the old host, login allow-lists, and two-factor issuer names. Review them on the new host, and check login works for a non-administrator after cutover.
 
 ## Content the migration missed
 
