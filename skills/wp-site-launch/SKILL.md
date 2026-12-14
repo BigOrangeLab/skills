@@ -104,8 +104,8 @@ curl -sI https://example.org/ | head -1                          # 200
 # Every other name redirects to the primary, keeping the path, ending on https
 curl -sIL https://www.example.org/some/path | grep -iE '^(HTTP|location)'
 
-# Nothing stored still points at the temporary host (GUIDs aside)
-wp db query "SELECT COUNT(*) FROM wp_posts WHERE post_type<>'revision' AND post_content LIKE '%temp-host.example%'"
+# Nothing stored still points at the temporary host (GUIDs aside): expect 0 replacements
+wp search-replace '//temp-host.example' '//example.org' --skip-columns=guid --report-changed-only --dry-run
 wp option get siteurl && wp option get home
 
 # Real robots.txt and sitemap on the real domain
