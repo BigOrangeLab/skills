@@ -17,8 +17,12 @@ By hand:
 - Submit every form that notifies someone. Check the email arrives, at a mailbox someone reads, from the expected sender, with links on the real domain.
 - Generate any PDFs, letters or certificates the site builds. They often load logos or signatures by absolute URL.
 - Search Console: verify the domain property and submit the sitemap. Usually the client's job, so put it in the launch email.
+- Analytics: real-time view shows visits on the real domain, and the conversion events fire.
+- Turn on the redirect plugin's 404 log (Redirection: Options → "404 logs"), and set up uptime and certificate-expiry monitoring for the real domain.
 
 Then send the client the launch email: what's live, what to expect (cached old pages for a few minutes), how to log in now (saved passwords are tied to the old host name, so they'll need a reset), and the open questions.
+
+If the site has members, offer the client a short member-facing announcement too: the new address if it changed, that they'll need to reset their password, and where the main things moved. It heads off a wave of "I can't log in" emails.
 
 ## First week
 
@@ -46,6 +50,10 @@ Corporate mail filters (EdgePilot, Microsoft Safe Links, Mimecast, Proofpoint) r
 - **Hidden statuses.** If the new site models a member choice as a post status (a "don't list publicly" choice saved as `draft`), portal queries that list only `publish` and `future` hide the item from its own owner, and approval may never publish it. Compare what the old member pages listed (the old "my items" view usually had no status filter) with the new queries, and the new account summary counts with the list.
 - **Visibility flags imported as data but never enforced.** An old-site filter (for example "do not list" excluded from the public directory view) that the new public queries don't apply. Read the old site's listing view filters (Drupal: the `views_display` options) and check each against the new query.
 
+### Old URLs the traffic sample missed
+
+Review the 404 log on days 1, 3 and 7. Redirect the paths with real hits, and ignore bot probes (`wp-login.php` variants, `.env`, `xmlrpc.php`). After a week or two, check Search Console's page indexing report for "Not found (404)" and "Redirect error" on old URLs.
+
 ### Spam and moderation
 
 The domain going live brings spam within hours. Hold comments for moderation (`comment_moderation=1`) if the client doesn't want to moderate after the fact, clear out development test comments, and offer a spam filter.
@@ -57,6 +65,15 @@ Feedback widgets (Marker.io and the like) left on for every visitor, staging ban
 ### Staff access
 
 Staff saved their passwords against the temporary host or the old platform. Expect "I can't log in" emails, and make sure the password reset email works from their mail system (see the scanner note above).
+
+## After the first week
+
+- **HSTS**: consider a `Strict-Transport-Security` header only after a week of stable HTTPS on every name, starting with a short `max-age`. Never on launch night. Once browsers have it, any subdomain without HTTPS becomes unreachable, and you can't take it back for them.
+- **Retire the old site** once the client agrees and the rollback window has passed:
+    1. Take a final export of its database and files to cold storage, and write down where.
+    2. Remove the old host's DNS leftovers (verification TXT records, unused subdomains) and the domains from the old host's dashboard.
+    3. Cancel the old hosting plan, and any services only it used (its SMTP account, CDN, monitoring).
+- **Search Console**: if the domain itself changed (not just the platform), use the Change of Address tool from the old property once redirects are stable.
 
 ## Record it
 

@@ -5,7 +5,7 @@ compatibility: "WordPress 6.x/7.x (written against 7.2) with WP-CLI over SSH on 
 license: MIT
 metadata:
     author: georgestephanis
-    version: "1.0"
+    version: "1.1"
     written: "2026-12-14"
     written_against:
         wordpress: "7.2"
@@ -45,10 +45,13 @@ Related skills:
 
 Read-only checks, written into the runbook as "where things stand". See [references/pre-launch.md](references/pre-launch.md).
 
-- Domains and DNS: every zone, current records and TTL, MX/SPF/TXT records that must survive, and whether each zone is with the same registrar.
+- Domains and DNS: every zone, current records and TTL, AAAA and CAA records, MX/SPF/TXT records that must survive, and whether each zone is with the same registrar.
 - What the new site stores as its host: `siteurl`/`home`, `WP_HOME`/`WP_SITEURL` constants, and a `wp search-replace --dry-run` count against the temporary host. Record that count; it is the sanity check on launch night.
 - Hard-coded hosts in theme and plugin code, and in anything outside WordPress that calls the site (API clients, app passwords, webhooks, feeds).
-- Email: which address the site sends from and to, and whether those mailboxes exist (check MX), plus the client's DMARC policy (see Phase 6).
+- Integrations tied to the domain: API keys restricted by referrer, OAuth redirect URIs, payment and webhook callbacks, per-domain licences, analytics and tag manager settings.
+- Features that break once pages are edge-cached: nonces, per-user content and form tokens on public pages.
+- What happens to the temporary host after launch: redirect it, or keep it noindexed for admin access only.
+- Email: which address the site sends from and to, and whether those mailboxes exist (check MX), plus the client's DMARC policy (see Phase 6). Send a test reset through the client's own mail filter.
 - Search engines: `blog_public`, robots.txt on both hosts, sitemap.
 
 ### Phase 2: Redirects and old files, before launch
@@ -60,6 +63,7 @@ Old URLs are the biggest launch-day risk to traffic. Build the map from real tra
 - Copy every file the old site served that the migration didn't bring, and redirect old file paths to it.
 - Redirects to pages still in draft: point them at `/?p=ID` so they start working when the page is published and can't loop.
 - Never put a host name in a redirect target, so nothing changes at cutover.
+- Cover old admin, login and feed URLs, mixed-case paths, and trailing-slash variants.
 
 ### Phase 3: Domains, certificates and the freeze plan, days before
 
@@ -76,10 +80,11 @@ In order. Details and commands in [references/cutover-night.md](references/cutov
 1. Freeze the old site, and confirm the freeze from a non-staff account.
 2. Final export and catch-up import. Run **every** step of the importer, not only the record types that changed, and check each step's output before moving on.
 3. Database backup on the new host, outside the web root.
-4. DNS switch (usually done by the client at the registrar). Wait for DNS and certificates.
+4. DNS switch (usually done by the client at the registrar), including AAAA records. Wait for DNS and certificates.
 5. Rewrite the stored host (`wp search-replace` with a dry-run count compared against Phase 1), unless the host's "set primary domain" action already did it. Check before running it twice.
 6. SEO plugin reindex, then flush the object cache, page cache and edge/CDN cache.
-7. Force HTTPS once certificates are active.
+7. A second database backup, after the rewrite.
+8. Force HTTPS once certificates are active. Not HSTS: that waits a week.
 
 ### Phase 5: Post-launch checks, the same hour
 
@@ -87,19 +92,23 @@ Run the scripted checks, then the by-hand ones. See [references/post-launch.md](
 
 - Every name 301s to `https://primary/` keeping the path; old URLs and old file links land; robots.txt and sitemap are the real ones; no rows still link to the temporary host.
 - Log in as a real member, trigger a password reset, submit each form that notifies someone, and confirm each email arrives, from the right sender, with links on the real domain.
+- Analytics shows real-domain visits; the 404 log, uptime and certificate monitoring are on.
 
 ### Phase 6: The first week
 
-Expect the client to find things. Most of them fall into a few known patterns: email nobody receives, link scanners breaking emails, records the catch-up import put in the wrong state, statuses the new site hides, and spam once the domain is live. Work through [references/post-launch.md](references/post-launch.md#first-week) proactively rather than waiting for the reports.
+Expect the client to find things. Most of them fall into a few known patterns: email nobody receives, link scanners breaking emails, records the catch-up import put in the wrong state, statuses the new site hides, old URLs the traffic sample missed (watch the 404 log), and spam once the domain is live. After the week: HSTS, and retiring the old site. Work through [references/post-launch.md](references/post-launch.md#first-week) proactively rather than waiting for the reports.
 
 ## Verification
 
 Launch is done when all of the following hold:
 
 ```bash
-# DNS and certificate on the new host
-dig +short example.org
+# DNS and certificate on the new host, IPv4 and IPv6
+dig +short example.org; dig +short AAAA example.org             # no old-host addresses
 curl -sI https://example.org/ | head -1                          # 200
+
+# A post-cutover backup exists
+ls -l _wpeprivate/backups/ | tail -3                            # or the host's backup list
 
 # Every other name redirects to the primary, keeping the path, ending on https
 curl -sIL https://www.example.org/some/path | grep -iE '^(HTTP|location)'
@@ -126,6 +135,9 @@ Plus, by hand: a member login, a password reset that arrives and works from the 
 - **Things public that shouldn't be.** An old-site visibility flag (such as "do not list") was imported as data but never applied to the public queries.
 - **Wrong order in admin lists.** Imported records all carry the import date. Preserve the source's created and changed dates, including for records added in the catch-up import.
 - **Redirect chains that end on http.** Edge redirect rules written before HTTPS was forced emit `http://` targets.
+- **IPv6 visitors still reach the old site.** AAAA records weren't changed with the A records.
+- **Integrations fail silently.** Maps, captchas, social login, payment callbacks or licences were tied to the old host. They show up as "the map is blank" or "payments aren't confirming" days later.
+- **Public features break once cached.** A nonce or per-user token in an edge-cached page. It works for the developer, logged in, and fails for visitors.
 - **Staff can't log in.** Saved browser passwords are tied to the temporary host. Tell staff in the launch email, and test the reset flow from their mail system.
 
 ## Escalation
